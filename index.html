@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="UK 2026/27 £100k tax trap and 30h Free Childcare cliff calculator — find the exact pension salary sacrifice needed to restore Adjusted Net Income below £100k.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="£100k Tax Trap &amp; Childcare — UK Pension Sacrifice Calculator">
+  <meta property="og:description" content="Models the UK £100k–£125,140 60%+ marginal tax trap and 30h Free Childcare cliff for 2026/27. 100% private local calculation.">
+  <title>£100k Tax Trap &amp; Childcare</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-block">
+        <h1>£100k Tax Trap &amp; Childcare</h1>
+        <div class="meta-line" dir="ltr">
+          <span class="region-pill">UK · 2026/27</span>
+          <span class="meta-stamp"><small id="version"></small> <span class="beta-tag">· Beta</span> <span class="byline">by TaiOne</span></span>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="preset-strip" role="group" aria-label="Example scenarios">
+      <button id="preset105k" type="button" class="chip-btn">£105k + 1 child</button>
+      <button id="preset120k" type="button" class="chip-btn">£120k + 2 children</button>
+      <button id="presetScotland" type="button" class="chip-btn">£135k Scotland</button>
+      <button id="reset" type="button" class="chip-btn chip-reset">Reset</button>
+    </div>
+
+    <div class="workspace">
+      <section class="panel inputs-panel" aria-label="Income and childcare inputs">
+        <div class="field">
+          <span class="field-label">Tax Region</span>
+          <div class="segmented" role="group" aria-label="Tax Region">
+            <button id="regionEwni" type="button" class="seg-btn" aria-pressed="true">England, Wales &amp; NI</button>
+            <button id="regionScotland" type="button" class="seg-btn" aria-pressed="false">Scotland</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryInput" class="field-label">Gross Annual Salary</label>
+            <span id="salaryReadout" class="field-readout">£115,000</span>
+          </div>
+          <div class="money-row">
+            <span class="currency-prefix" aria-hidden="true">£</span>
+            <input id="salaryInput" type="number" min="0" max="2000000" step="500" inputmode="decimal" value="115000">
+          </div>
+          <input id="salaryRange" type="range" min="60000" max="180000" step="500" value="115000" aria-label="Gross Annual Salary slider">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="pensionInput" class="field-label">Current Pension Contribution</label>
+            <div class="mini-seg" role="group" aria-label="Contribution unit">
+              <button id="pensionUnitPct" type="button" class="mini-btn" aria-pressed="true">%</button>
+              <button id="pensionUnitAmt" type="button" class="mini-btn" aria-pressed="false">£/yr</button>
+            </div>
+          </div>
+          <div class="money-row">
+            <span id="pensionPrefix" class="currency-prefix" aria-hidden="true">%</span>
+            <input id="pensionInput" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="5">
+            <span id="pensionGrossHint" class="inline-note">= £5,750/yr</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Pension arrangement">
+            <button id="methodSacrifice" type="button" class="seg-btn" aria-pressed="true">Salary Sacrifice</button>
+            <button id="methodRelief" type="button" class="seg-btn" aria-pressed="false">Relief at Source</button>
+          </div>
+          <p id="methodNote" class="field-hint">Reduces gross pay before tax &amp; Employee NI (saves 2%–8% NI).</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Eligible Children (30h / Tax-Free)</span>
+            <span id="childValueReadout" class="field-readout">£6,500/yr</span>
+          </div>
+          <div class="segmented four-col" role="group" aria-label="Number of eligible children">
+            <button id="child0" type="button" class="seg-btn" aria-pressed="false">0</button>
+            <button id="child1" type="button" class="seg-btn" aria-pressed="true">1</button>
+            <button id="child2" type="button" class="seg-btn" aria-pressed="false">2</button>
+            <button id="child3" type="button" class="seg-btn" aria-pressed="false">3</button>
+          </div>
+        </div>
+
+        <details id="moreInputs" class="more-inputs">
+          <summary>Bonus, taxable benefits &amp; childcare value</summary>
+          <div class="more-grid">
+            <div class="field">
+              <label for="otherIncomeInput" class="field-label">Bonus / RSU / P11D / Other (£/yr)</label>
+              <div class="money-row">
+                <span class="currency-prefix" aria-hidden="true">£</span>
+                <input id="otherIncomeInput" type="number" min="0" max="2000000" step="500" inputmode="decimal" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="childValueInput" class="field-label">Annual childcare support per child (£/yr)</label>
+              <div class="money-row">
+                <span class="currency-prefix" aria-hidden="true">£</span>
+                <input id="childValueInput" type="number" min="0" max="30000" step="250" inputmode="decimal" value="6500">
+              </div>
+              <div class="preset-mini" role="group" aria-label="Childcare value presets">
+                <button id="val2k" type="button" class="chip-btn">£2k TFC only</button>
+                <button id="val6500" type="button" class="chip-btn">£6.5k Avg</button>
+                <button id="val10k" type="button" class="chip-btn">£10k London</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel results-panel" aria-label="Tax trap calculation results">
+        <div id="verdictCard" class="verdict-card" data-state="trap">
+          <div class="verdict-badges">
+            <span id="statusBadge" class="status-badge">60% Tax Trap + Childcare Cliff</span>
+            <span id="marginalBadge" class="marginal-badge">Marginal: 62.0%</span>
+          </div>
+          <output id="verdictHeadline" class="verdict-headline" dir="ltr">Sacrifice £9,250/yr</output>
+          <p id="verdictSubline" class="verdict-subline">Extra £771/mo (8.0% of salary) restores Adjusted Net Income to £100,000.</p>
+          <p id="verdictImpact" class="verdict-impact"></p>
+          <p id="capNotice" class="cap-notice" hidden></p>
+          <button id="applySacrifice" type="button" class="primary-cta">Apply £100k Sacrifice</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table" aria-label="Current vs £100k Target comparison">
+            <thead>
+              <tr>
+                <th scope="col">Annual Breakdown</th>
+                <th scope="col">Current</th>
+                <th scope="col">At £100k</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Gross Income</th>
+                <td id="curGross" class="num">£115,000</td>
+                <td id="optGross" class="num">£115,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Total Pension Pot</th>
+                <td id="curPension" class="num">£5,750</td>
+                <td id="optPension" class="num">£15,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Adjusted Net Income</th>
+                <td id="curAni" class="num">£109,250</td>
+                <td id="optAni" class="num">£100,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Personal Allowance</th>
+                <td id="curPa" class="num">£7,945</td>
+                <td id="optPa" class="num">£12,570</td>
+              </tr>
+              <tr>
+                <th scope="row">Income Tax</th>
+                <td id="curTax" class="num">£32,982</td>
+                <td id="optTax" class="num">£27,432</td>
+              </tr>
+              <tr>
+                <th scope="row">Employee NI</th>
+                <td id="curNi" class="num">£4,311</td>
+                <td id="optNi" class="num">£4,126</td>
+              </tr>
+              <tr>
+                <th scope="row">Childcare Kept</th>
+                <td id="curChildcare" class="num">£0</td>
+                <td id="optChildcare" class="num">£6,500</td>
+              </tr>
+              <tr class="row-emphasis">
+                <th scope="row">Take-Home + Childcare</th>
+                <td id="curCash" class="num">£71,957</td>
+                <td id="optCash" class="num">£74,942</td>
+              </tr>
+              <tr>
+                <th scope="row">Total Wealth (Cash + Pot)</th>
+                <td id="curWealth" class="num">£77,707</td>
+                <td id="optWealth" class="num">£89,942</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="field-label">Spendable Cash + Childcare (£80k–£150k Gross)</span>
+            <span class="chart-legend">
+              <span class="dot dot-trap" aria-hidden="true"></span> Trap zone (£100k–£125,140)
+            </span>
+          </div>
+          <svg id="cliffChart" viewBox="0 0 560 190" role="img" aria-label="Spendable cash and childcare cliff curve from £80,000 to £150,000"></svg>
+        </div>
+
+        <div class="result-actions">
+          <button id="copySummary" type="button" class="action-btn">Copy summary</button>
+          <button id="shareLink" type="button" class="action-btn">Share scenario</button>
+        </div>
+
+        <p class="disclaimer">
+          <strong>Local estimate only — not formal tax or legal advice.</strong>
+          Models HMRC 2026/27 Income Tax (England, Wales &amp; NI 20%/40%/45%; Scotland 19%–48%), Personal Allowance taper (£12,570 lost £1 per £2 above £100,000), Class 1 Employee NI (8%/2%), £60,000 Pension Annual Allowance, and the £100,000 Adjusted Net Income cliff for 30h Free Childcare &amp; Tax-Free Childcare. Runs 100% locally in your browser; zero data is uploaded.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-actions">
+      <span class="region-badge">Applies to: Great Britain &amp; Northern Ireland (GB · 2026/27)</span>
+      <button id="helpShare" type="button" class="action-btn">Share current scenario</button>
+    </div>
+
+    <h3>How the £100k Trap Works</h3>
+    <p>Once your <strong>Adjusted Net Income (ANI)</strong> exceeds <strong>£100,000</strong>, HMRC reduces your £12,570 tax-free <strong>Personal Allowance</strong> by £1 for every £2 earned, reaching £0 at <strong>£125,140</strong>. This creates an effective <strong>60% Income Tax rate</strong> (62% with Employee NI) in England, Wales &amp; NI, or <strong>67.5%</strong> (69.5% with NI) in Scotland.</p>
+
+    <h3>The Childcare Cliff</h3>
+    <p>If either parent’s expected ANI exceeds <strong>£100,000</strong>, eligibility for <strong>30 Hours Free Childcare</strong> and <strong>Tax-Free Childcare</strong> drops to zero overnight. Keeping ANI at or below <strong>£100,000</strong> restores the full entitlement.</p>
+
+    <h3>Salary Sacrifice vs Relief at Source</h3>
+    <p><strong>Salary Sacrifice</strong> reduces gross contractual pay before tax and <strong>Employee NI</strong>, saving an extra 2%–8% NI. <strong>Relief at Source</strong> deducts post-tax pay with a 20% HMRC top-up added to your pension pot; higher/additional relief is claimed via Self Assessment.</p>
+
+    <h3>Disclaimer &amp; Sources</h3>
+    <p><strong>For local estimation only — not formal legal or tax advice.</strong> Based on HMRC &amp; Scottish Government 2026/27 thresholds and the £60,000 standard Pension Annual Allowance (carry-forward not modelled). Verify complex cases, tapered annual allowance (&gt;£260k threshold income), or student loans with a qualified adviser.</p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="uk-100k-trap.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-100k-trap&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
