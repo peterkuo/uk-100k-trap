@@ -20,8 +20,16 @@
 ## 共用測試清單與 GitHub 公開目錄
 
 - `tools/directory-names.json` 已填齊 18 語系名稱並註明 UK / 英國（無 `/` 等違禁字元）。
+- 已登記至共用測試清單 `webapp-kit/catalog.local`（`uk-100k-trap`）。
 - 公開清單標記屬性：`data-region="GB"`（(A) 類硬地區限定），正式網址 `https://peterkuo.github.io/uk-100k-trap/`，Beta 標籤 `Beta`。
-- 共用測試清單（Local）與公關投遞箱狀態將於發布步驟後更新於本節。
+- 公關投遞箱：已透過 `publish-app.mjs uk-100k-trap --publish --queue` 投遞至 `directory_queue`（等待 `webApps` 公關批次 `flush`）。
+
+## GitHub 儲存庫、Pages 與線上驗收狀態
+
+- GitHub 儲存庫：`https://github.com/peterkuo/uk-100k-trap`（public，`main` 分支）
+- GitHub Pages 來源：`main` / `/`（HTTPS 強制啟用）
+- 正式網址：`https://peterkuo.github.io/uk-100k-trap/`
+- 線上驗收：`PASS pages-smoke: https://peterkuo.github.io/uk-100k-trap/ (v001, index/version/offline 200)`、`verify.mjs` 20/20 PASS、`state-test.mjs` PASS、`stability-lint` 0 errors / 0 warns、`stability-smoke` 5/5 gates PASS、深層無頭 `elementFromPoint` Hit-Test 與 `file://offline.html` PASS。
 
 ## 本機預覽、測試與發布指令
 
