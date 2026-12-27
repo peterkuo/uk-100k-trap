@@ -19,6 +19,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 :root { --top-gap: 32px; }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(32px, 5svh, 64px); }
@@ -572,6 +573,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   align-items: center;
   gap: 10px;
 }
+#toast:not(:popover-open):not(.show) { display: none; }
 #toast:popover-open, #toast.show { opacity: 1; }
 #toast .toast-undo {
   min-width: 44px;

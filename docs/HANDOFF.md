@@ -55,3 +55,5 @@ node tools/stability-smoke.mjs uk-100k-trap
 - 待實際 iPhone Safari、iPad、Android Chrome 實機驗證鍵盤遮擋與加到主畫面啟動效果。
 - 轉正式版前待辦：補齊 18 語系 UI 翻譯、通過 5 角色 Persona QA 畢業考並移除 `Beta` 標記。
 - GitHub Actions：本機 `gh` OAuth 權杖僅含 `gist, read:org, repo` 權限（無 `workflow` scope），故首版未推送 `.github/workflows/verify.yml`；後續若需啟用 CI，可於授權 `workflow` scope 後補入。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。

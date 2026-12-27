@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="UK 2026/27 £100k tax trap and 30h Free Childcare cliff calculator — find the exact pension salary sacrifice needed to restore Adjusted Net Income below £100k.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="£100k Tax Trap &amp; Childcare — UK Pension Sacrifice Calculator">
+  <meta property="og:description" content="Models the UK £100k–£125,140 60%+ marginal tax trap and 30h Free Childcare cliff for 2026/27. 100% private local calculation.">
+  <title>£100k Tax Trap &amp; Childcare</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efece3;
+  --ink: #2c382f;
+  --muted: #5a665d;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --warn: #9c3d28;
+  --warn-bg: #f8ebe7;
+  --ok-bg: #e9f0ec;
+  --caution: #8a5a19;
+  --caution-bg: #f7f1e3;
+  --line: #dfdcd2;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+:root { --top-gap: 32px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 64px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+main {
+  width: min(100%, 64rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.topbar {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.title-block { min-width: 0; }
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(1.18rem, 2.5vw, 1.48rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.region-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.meta-stamp { user-select: text; }
+.meta-stamp small { font-size: inherit; font-variant-numeric: tabular-nums; }
+.byline, .beta-tag { color: var(--muted); }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+button, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+button:hover:not(:disabled), #offline:hover { filter: brightness(0.96); }
+button:active:not(:disabled), #offline:active { filter: brightness(0.9); }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.chip-reset {
+  margin-inline-start: auto;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 840px) {
+  .workspace {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.field { display: grid; gap: 6px; min-width: 0; }
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-readout {
+  font-size: 0.95rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.field-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.segmented.four-col {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.mini-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  padding: 2px;
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.mini-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.mini-btn[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.money-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.money-row:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.currency-prefix {
+  font-weight: 650;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+.money-row input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.inline-note {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.more-inputs {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.more-inputs summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.more-grid {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+}
+.preset-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.preset-mini .chip-btn {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+}
+
+/* Verdict Hero */
+.verdict-card {
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--ok-bg);
+}
+.verdict-card[data-state="trap"] {
+  background: var(--warn-bg);
+  border-color: #e4c5be;
+}
+.verdict-card[data-state="above"] {
+  background: var(--caution-bg);
+  border-color: #e4d6b8;
+}
+.verdict-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--accent);
+}
+.verdict-card[data-state="trap"] .status-badge { color: var(--warn); }
+.verdict-card[data-state="above"] .status-badge { color: var(--caution); }
+.marginal-badge {
+  font-size: 0.82rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.verdict-headline {
+  font-size: clamp(1.5rem, 4vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.verdict-subline, .verdict-impact, .cap-notice {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.verdict-impact { font-weight: 600; color: var(--ink); }
+.cap-notice {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  color: var(--caution);
+}
+.primary-cta {
+  margin-top: 4px;
+  min-height: 48px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+  font-size: 0.98rem;
+  border-radius: 12px;
+}
+.primary-cta:hover:not(:disabled) { filter: brightness(1.08); }
+
+/* Comparison Table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.compare-table th, .compare-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.compare-table thead th {
+  background: var(--bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.compare-table thead th:not(:first-child),
+.compare-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.compare-table tbody th { font-weight: 500; }
+.compare-table .row-emphasis {
+  background: var(--ok-bg);
+  font-weight: 700;
+}
+.compare-table .row-emphasis th { font-weight: 700; }
+
+/* Chart */
+.chart-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--bg);
+  display: grid;
+  gap: 8px;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.dot-trap { background: #9c3d282e; border: 1px solid #9c3d2880; }
+#cliffChart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.action-btn {
+  background: var(--surface-alt);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Dialog / Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dialog h2 { margin: 0; }
+dialog h3 { margin: 1.1rem 0 0.25rem; font-size: 1rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.94rem; }
+.help-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.region-badge {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+/* Version history */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast .toast-undo {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="title-block">
+        <h1>£100k Tax Trap &amp; Childcare</h1>
+        <div class="meta-line" dir="ltr">
+          <span class="region-pill">UK · 2026/27</span>
+          <span class="meta-stamp"><small id="version"></small> <span class="beta-tag">· Beta</span> <span class="byline">by TaiOne</span></span>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="preset-strip" role="group" aria-label="Example scenarios">
+      <button id="preset105k" type="button" class="chip-btn">£105k + 1 child</button>
+      <button id="preset120k" type="button" class="chip-btn">£120k + 2 children</button>
+      <button id="presetScotland" type="button" class="chip-btn">£135k Scotland</button>
+      <button id="reset" type="button" class="chip-btn chip-reset">Reset</button>
+    </div>
+
+    <div class="workspace">
+      <section class="panel inputs-panel" aria-label="Income and childcare inputs">
+        <div class="field">
+          <span class="field-label">Tax Region</span>
+          <div class="segmented" role="group" aria-label="Tax Region">
+            <button id="regionEwni" type="button" class="seg-btn" aria-pressed="true">England, Wales &amp; NI</button>
+            <button id="regionScotland" type="button" class="seg-btn" aria-pressed="false">Scotland</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryInput" class="field-label">Gross Annual Salary</label>
+            <span id="salaryReadout" class="field-readout">£115,000</span>
+          </div>
+          <div class="money-row">
+            <span class="currency-prefix" aria-hidden="true">£</span>
+            <input id="salaryInput" type="number" min="0" max="2000000" step="500" inputmode="decimal" value="115000">
+          </div>
+          <input id="salaryRange" type="range" min="60000" max="180000" step="500" value="115000" aria-label="Gross Annual Salary slider">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="pensionInput" class="field-label">Current Pension Contribution</label>
+            <div class="mini-seg" role="group" aria-label="Contribution unit">
+              <button id="pensionUnitPct" type="button" class="mini-btn" aria-pressed="true">%</button>
+              <button id="pensionUnitAmt" type="button" class="mini-btn" aria-pressed="false">£/yr</button>
+            </div>
+          </div>
+          <div class="money-row">
+            <span id="pensionPrefix" class="currency-prefix" aria-hidden="true">%</span>
+            <input id="pensionInput" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="5">
+            <span id="pensionGrossHint" class="inline-note">= £5,750/yr</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Pension arrangement">
+            <button id="methodSacrifice" type="button" class="seg-btn" aria-pressed="true">Salary Sacrifice</button>
+            <button id="methodRelief" type="button" class="seg-btn" aria-pressed="false">Relief at Source</button>
+          </div>
+          <p id="methodNote" class="field-hint">Reduces gross pay before tax &amp; Employee NI (saves 2%–8% NI).</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Eligible Children (30h / Tax-Free)</span>
+            <span id="childValueReadout" class="field-readout">£6,500/yr</span>
+          </div>
+          <div class="segmented four-col" role="group" aria-label="Number of eligible children">
+            <button id="child0" type="button" class="seg-btn" aria-pressed="false">0</button>
+            <button id="child1" type="button" class="seg-btn" aria-pressed="true">1</button>
+            <button id="child2" type="button" class="seg-btn" aria-pressed="false">2</button>
+            <button id="child3" type="button" class="seg-btn" aria-pressed="false">3</button>
+          </div>
+        </div>
+
+        <details id="moreInputs" class="more-inputs">
+          <summary>Bonus, taxable benefits &amp; childcare value</summary>
+          <div class="more-grid">
+            <div class="field">
+              <label for="otherIncomeInput" class="field-label">Bonus / RSU / P11D / Other (£/yr)</label>
+              <div class="money-row">
+                <span class="currency-prefix" aria-hidden="true">£</span>
+                <input id="otherIncomeInput" type="number" min="0" max="2000000" step="500" inputmode="decimal" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="childValueInput" class="field-label">Annual childcare support per child (£/yr)</label>
+              <div class="money-row">
+                <span class="currency-prefix" aria-hidden="true">£</span>
+                <input id="childValueInput" type="number" min="0" max="30000" step="250" inputmode="decimal" value="6500">
+              </div>
+              <div class="preset-mini" role="group" aria-label="Childcare value presets">
+                <button id="val2k" type="button" class="chip-btn">£2k TFC only</button>
+                <button id="val6500" type="button" class="chip-btn">£6.5k Avg</button>
+                <button id="val10k" type="button" class="chip-btn">£10k London</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel results-panel" aria-label="Tax trap calculation results">
+        <div id="verdictCard" class="verdict-card" data-state="trap">
+          <div class="verdict-badges">
+            <span id="statusBadge" class="status-badge">60% Tax Trap + Childcare Cliff</span>
+            <span id="marginalBadge" class="marginal-badge">Marginal: 62.0%</span>
+          </div>
+          <output id="verdictHeadline" class="verdict-headline" dir="ltr">Sacrifice £9,250/yr</output>
+          <p id="verdictSubline" class="verdict-subline">Extra £771/mo (8.0% of salary) restores Adjusted Net Income to £100,000.</p>
+          <p id="verdictImpact" class="verdict-impact"></p>
+          <p id="capNotice" class="cap-notice" hidden></p>
+          <button id="applySacrifice" type="button" class="primary-cta">Apply £100k Sacrifice</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table" aria-label="Current vs £100k Target comparison">
+            <thead>
+              <tr>
+                <th scope="col">Annual Breakdown</th>
+                <th scope="col">Current</th>
+                <th scope="col">At £100k</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Gross Income</th>
+                <td id="curGross" class="num">£115,000</td>
+                <td id="optGross" class="num">£115,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Total Pension Pot</th>
+                <td id="curPension" class="num">£5,750</td>
+                <td id="optPension" class="num">£15,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Adjusted Net Income</th>
+                <td id="curAni" class="num">£109,250</td>
+                <td id="optAni" class="num">£100,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Personal Allowance</th>
+                <td id="curPa" class="num">£7,945</td>
+                <td id="optPa" class="num">£12,570</td>
+              </tr>
+              <tr>
+                <th scope="row">Income Tax</th>
+                <td id="curTax" class="num">£32,982</td>
+                <td id="optTax" class="num">£27,432</td>
+              </tr>
+              <tr>
+                <th scope="row">Employee NI</th>
+                <td id="curNi" class="num">£4,311</td>
+                <td id="optNi" class="num">£4,126</td>
+              </tr>
+              <tr>
+                <th scope="row">Childcare Kept</th>
+                <td id="curChildcare" class="num">£0</td>
+                <td id="optChildcare" class="num">£6,500</td>
+              </tr>
+              <tr class="row-emphasis">
+                <th scope="row">Take-Home + Childcare</th>
+                <td id="curCash" class="num">£71,957</td>
+                <td id="optCash" class="num">£74,942</td>
+              </tr>
+              <tr>
+                <th scope="row">Total Wealth (Cash + Pot)</th>
+                <td id="curWealth" class="num">£77,707</td>
+                <td id="optWealth" class="num">£89,942</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span class="field-label">Spendable Cash + Childcare (£80k–£150k Gross)</span>
+            <span class="chart-legend">
+              <span class="dot dot-trap" aria-hidden="true"></span> Trap zone (£100k–£125,140)
+            </span>
+          </div>
+          <svg id="cliffChart" viewBox="0 0 560 190" role="img" aria-label="Spendable cash and childcare cliff curve from £80,000 to £150,000"></svg>
+        </div>
+
+        <div class="result-actions">
+          <button id="copySummary" type="button" class="action-btn">Copy summary</button>
+          <button id="shareLink" type="button" class="action-btn">Share scenario</button>
+        </div>
+
+        <p class="disclaimer">
+          <strong>Local estimate only — not formal tax or legal advice.</strong>
+          Models HMRC 2026/27 Income Tax (England, Wales &amp; NI 20%/40%/45%; Scotland 19%–48%), Personal Allowance taper (£12,570 lost £1 per £2 above £100,000), Class 1 Employee NI (8%/2%), £60,000 Pension Annual Allowance, and the £100,000 Adjusted Net Income cliff for 30h Free Childcare &amp; Tax-Free Childcare. Runs 100% locally in your browser; zero data is uploaded.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-actions">
+      <span class="region-badge">Applies to: Great Britain &amp; Northern Ireland (GB · 2026/27)</span>
+      <button id="helpShare" type="button" class="action-btn">Share current scenario</button>
+    </div>
+
+    <h3>How the £100k Trap Works</h3>
+    <p>Once your <strong>Adjusted Net Income (ANI)</strong> exceeds <strong>£100,000</strong>, HMRC reduces your £12,570 tax-free <strong>Personal Allowance</strong> by £1 for every £2 earned, reaching £0 at <strong>£125,140</strong>. This creates an effective <strong>60% Income Tax rate</strong> (62% with Employee NI) in England, Wales &amp; NI, or <strong>67.5%</strong> (69.5% with NI) in Scotland.</p>
+
+    <h3>The Childcare Cliff</h3>
+    <p>If either parent’s expected ANI exceeds <strong>£100,000</strong>, eligibility for <strong>30 Hours Free Childcare</strong> and <strong>Tax-Free Childcare</strong> drops to zero overnight. Keeping ANI at or below <strong>£100,000</strong> restores the full entitlement.</p>
+
+    <h3>Salary Sacrifice vs Relief at Source</h3>
+    <p><strong>Salary Sacrifice</strong> reduces gross contractual pay before tax and <strong>Employee NI</strong>, saving an extra 2%–8% NI. <strong>Relief at Source</strong> deducts post-tax pay with a 20% HMRC top-up added to your pension pot; higher/additional relief is claimed via Self Assessment.</p>
+
+    <h3>Disclaimer &amp; Sources</h3>
+    <p><strong>For local estimation only — not formal legal or tax advice.</strong> Based on HMRC &amp; Scottish Government 2026/27 thresholds and the £60,000 standard Pension Annual Allowance (carry-forward not modelled). Verify complex cases, tapered annual allowance (&gt;£260k threshold income), or student loans with a qualified adviser.</p>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-100k-trap&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// GB-only English (en-GB) Beta dictionary.
+// Public directory names in tools/directory-names.json still provide all 18 locales.
+const messages = {
+  "en": {
+    "name": "English (UK)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Reset",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// UK 2026/27 Tax Year (6 April 2026 – 5 April 2027) constants sourced from HMRC / mygov.scot
+const TAX_2026_27 = Object.freeze({
+  taxYear: '2026/27',
+  personalAllowance: 12570,
+  taperStart: 100000,
+  taperEnd: 125140,
+  annualAllowance: 60000,
+  niPrimaryThreshold: 12570,
+  niUpperEarningsLimit: 50270,
+  niMainRate: 0.08,
+  niUpperRate: 0.02,
+  reliefAtSourceBasicRate: 0.20,
+  defaultChildcareValuePerChild: 6500,
+  regions: Object.freeze({
+    ewni: Object.freeze({
+      id: 'ewni',
+      label: 'England, Wales & NI',
+      // Cumulative taxable income upper limits above Personal Allowance
+      bands: Object.freeze([
+        { upTo: 37700, rate: 0.20, name: 'Basic (20%)' },
+        { upTo: 125140, rate: 0.40, name: 'Higher (40%)' },
+        { upTo: Infinity, rate: 0.45, name: 'Additional (45%)' }
+      ])
+    }),
+    scotland: Object.freeze({
+      id: 'scotland',
+      label: 'Scotland',
+      // 2026/27 Scottish Income Tax cumulative taxable widths above £12,570 PA:
+      // Starter £3,967 (19%), Basic £12,989 (20%), Intermediate £14,136 (21%),
+      // Higher £31,338 (42%), Advanced up to £125,140 (45%), Top > £125,140 (48%)
+      bands: Object.freeze([
+        { upTo: 3967, rate: 0.19, name: 'Starter (19%)' },
+        { upTo: 16956, rate: 0.20, name: 'Basic (20%)' },
+        { upTo: 31092, rate: 0.21, name: 'Intermediate (21%)' },
+        { upTo: 62430, rate: 0.42, name: 'Higher (42%)' },
+        { upTo: 125140, rate: 0.45, name: 'Advanced (45%)' },
+        { upTo: Infinity, rate: 0.48, name: 'Top (48%)' }
+      ])
+    })
+  })
+});
+
+function clampMoney(value, max = 10000000) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(num, max);
+}
+
+function clampChildren(value) {
+  const num = Math.round(Number(value));
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(num, 6);
+}
+
+function computePersonalAllowance(adjustedNetIncome) {
+  if (adjustedNetIncome <= TAX_2026_27.taperStart) return TAX_2026_27.personalAllowance;
+  const reduction = (adjustedNetIncome - TAX_2026_27.taperStart) / 2;
+  return Math.max(0, TAX_2026_27.personalAllowance - reduction);
+}
+
+function computeEmployeeNI(niableEarnings) {
+  const pay = Math.max(0, niableEarnings);
+  const mainSlice = Math.max(0, Math.min(pay, TAX_2026_27.niUpperEarningsLimit) - TAX_2026_27.niPrimaryThreshold);
+  const upperSlice = Math.max(0, pay - TAX_2026_27.niUpperEarningsLimit);
+  return mainSlice * TAX_2026_27.niMainRate + upperSlice * TAX_2026_27.niUpperRate;
+}
+
+function computeIncomeTax(taxableIncome, regionId, basicExtension = 0) {
+  const region = TAX_2026_27.regions[regionId] || TAX_2026_27.regions.ewni;
+  const taxable = Math.max(0, taxableIncome);
+  const ext = Math.max(0, basicExtension);
+  let tax = 0;
+  let prev = 0;
+  for (const band of region.bands) {
+    // Relief at Source extends the 20% basic rate band and every threshold above it.
+    let limit = band.upTo;
+    if (limit !== Infinity) {
+      if (region.id === 'scotland') {
+        // Starter (19%) width stays 3967; Basic (20%) & above shift up by ext.
+        if (band.rate >= 0.20) limit += ext;
+      } else {
+        limit += ext;
+      }
+    }
+    if (taxable <= prev) break;
+    const slice = Math.min(taxable, limit) - prev;
+    if (slice > 0) tax += slice * band.rate;
+    prev = limit;
+  }
+  return tax;
+}
+
+function normalizeInput(raw = {}) {
+  const region = raw.region === 'scotland' ? 'scotland' : 'ewni';
+  const salary = clampMoney(raw.salary ?? 115000, 2000000);
+  const otherIncome = clampMoney(raw.otherIncome ?? 0, 2000000);
+  const pensionMode = raw.pensionMode === 'amount' ? 'amount' : 'pct';
+  const pensionMethod = raw.pensionMethod === 'relief' ? 'relief' : 'sacrifice';
+  const rawPension = clampMoney(raw.pensionValue ?? 5, pensionMode === 'pct' ? 100 : 500000);
+  const children = clampChildren(raw.children ?? 1);
+  const childcarePerChild = clampMoney(
+    raw.childcarePerChild ?? TAX_2026_27.defaultChildcareValuePerChild,
+    30000
+  );
+  return {
+    region,
+    salary,
+    otherIncome,
+    pensionMode,
+    pensionMethod,
+    pensionValue: rawPension,
+    children,
+    childcarePerChild
+  };
+}
+
+function resolveBasePensionGross(input) {
+  const rawGross = input.pensionMode === 'pct'
+    ? input.salary * (input.pensionValue / 100)
+    : input.pensionValue;
+  if (input.pensionMethod === 'sacrifice') {
+    return Math.min(rawGross, input.salary);
+  }
+  return Math.min(rawGross, input.salary + input.otherIncome);
+}
+
+function evaluateSingle(input, extraSacrifice = 0, extraReliefGross = 0) {
+  const basePension = resolveBasePensionGross(input);
+  const baseSacrifice = input.pensionMethod === 'sacrifice' ? basePension : 0;
+  const baseReliefGross = input.pensionMethod === 'relief' ? basePension : 0;
+
+  const sacrificeGross = Math.min(input.salary, baseSacrifice + Math.max(0, extraSacrifice));
+  const postSacrificeSalary = Math.max(0, input.salary - sacrificeGross);
+  const remainingRelevantEarnings = postSacrificeSalary + input.otherIncome;
+  const reliefGross = Math.min(remainingRelevantEarnings, baseReliefGross + Math.max(0, extraReliefGross));
+  const reliefNetPaid = reliefGross * (1 - TAX_2026_27.reliefAtSourceBasicRate);
+
+  const totalGrossIncome = input.salary + input.otherIncome;
+  const totalPensionGross = sacrificeGross + reliefGross;
+  const adjustedNetIncome = Math.max(0, postSacrificeSalary + input.otherIncome - reliefGross);
+  const personalAllowance = computePersonalAllowance(adjustedNetIncome);
+  const taxableAfterPA = Math.max(0, postSacrificeSalary + input.otherIncome - personalAllowance);
+
+  // Under Relief at Source, HMRC grants 20% at source inside the pension scheme,
+  // and higher/additional relief is reflected by extending the tax bands.
+  const saTax = computeIncomeTax(taxableAfterPA, input.region, reliefGross);
+  const basicAtSource = reliefGross * TAX_2026_27.reliefAtSourceBasicRate;
+  // Total effective Income Tax borne on earnings (excluding the 20% put into the pension pot)
+  const incomeTax = Math.max(0, saTax - basicAtSource);
+  const ni = computeEmployeeNI(postSacrificeSalary);
+
+  // Net take-home pay reaching the bank account after tax, NI, and net pension outlay
+  const takeHome = Math.max(0, postSacrificeSalary + input.otherIncome - saTax - ni - reliefNetPaid);
+
+  const childcareTotalValue = input.children * input.childcarePerChild;
+  const childcareEligible = input.children > 0 && adjustedNetIncome <= TAX_2026_27.taperStart;
+  const childcareKept = childcareEligible ? childcareTotalValue : 0;
+  const childcareLost = childcareTotalValue - childcareKept;
+  const netCashWithChildcare = takeHome + childcareKept;
+  const totalWealth = netCashWithChildcare + totalPensionGross;
+
+  return {
+    totalGrossIncome,
+    postSacrificeSalary,
+    sacrificeGross,
+    reliefGross,
+    reliefNetPaid,
+    totalPensionGross,
+    adjustedNetIncome,
+    personalAllowance,
+    incomeTax,
+    saTax,
+    ni,
+    takeHome,
+    childcareTotalValue,
+    childcareEligible,
+    childcareKept,
+    childcareLost,
+    netCashWithChildcare,
+    totalWealth,
+    inTaperZone: adjustedNetIncome > TAX_2026_27.taperStart && adjustedNetIncome <= TAX_2026_27.taperEnd,
+    aboveTaperZone: adjustedNetIncome > TAX_2026_27.taperEnd,
+    exceedsAnnualAllowance: totalPensionGross > TAX_2026_27.annualAllowance
+  };
+}
+
+function getMarginalRates(input, current) {
+  const ani = current.adjustedNetIncome;
+  const region = TAX_2026_27.regions[input.region] || TAX_2026_27.regions.ewni;
+  const pa = current.personalAllowance;
+  const taxable = Math.max(0, ani - pa);
+
+  let itRate = 0;
+  if (ani > pa) {
+    for (const band of region.bands) {
+      if (taxable < band.upTo) {
+        itRate = band.rate;
+        break;
+      }
+    }
+  }
+  // Between £100,000 and £125,140, every £1 extra income loses £0.50 of PA,
+  // exposing another £0.50 to marginal rate -> effective IT rate = 1.5 * itRate.
+  const inTaper = ani > TAX_2026_27.taperStart && ani < TAX_2026_27.taperEnd;
+  const effectiveItRate = inTaper ? itRate * 1.5 : itRate;
+
+  let niRate = 0;
+  if (current.postSacrificeSalary > TAX_2026_27.niUpperEarningsLimit) {
+    niRate = TAX_2026_27.niUpperRate;
+  } else if (current.postSacrificeSalary > TAX_2026_27.niPrimaryThreshold) {
+    niRate = TAX_2026_27.niMainRate;
+  }
+
+  return {
+    incomeTaxMarginal: effectiveItRate,
+    niMarginal: niRate,
+    combinedMarginal: effectiveItRate + niRate,
+    inTaper
+  };
+}
+
+function analyseScenario(rawInput = {}) {
+  const input = normalizeInput(rawInput);
+  const current = evaluateSingle(input, 0, 0);
+  const marginal = getMarginalRates(input, current);
+
+  const excessOver100k = Math.max(0, current.adjustedNetIncome - TAX_2026_27.taperStart);
+  let extraSacrifice = 0;
+  let extraReliefGross = 0;
+  let capWarning = false;
+
+  if (excessOver100k > 0) {
+    if (input.pensionMethod === 'sacrifice') {
+      const remainingSalary = Math.max(0, input.salary - current.sacrificeGross);
+      extraSacrifice = Math.min(excessOver100k, remainingSalary);
+      if (excessOver100k > remainingSalary) {
+        capWarning = true;
+        extraReliefGross = Math.min(
+          excessOver100k - extraSacrifice,
+          Math.max(0, input.otherIncome - current.reliefGross)
+        );
+      }
+    } else {
+      extraReliefGross = excessOver100k;
+    }
+  }
+
+  const target = evaluateSingle(input, extraSacrifice, extraReliefGross);
+  const extraPensionGross = extraSacrifice + extraReliefGross;
+  const extraPensionNetOutlay = extraSacrifice + extraReliefGross * (1 - TAX_2026_27.reliefAtSourceBasicRate);
+
+  const taxSaved = Math.max(0, current.incomeTax - target.incomeTax);
+  const niSaved = Math.max(0, current.ni - target.ni);
+  const childcareRestored = Math.max(0, target.childcareKept - current.childcareKept);
+  const takeHomeDrop = Math.max(0, current.takeHome - target.takeHome);
+  const netCashGainWithChildcare = target.netCashWithChildcare - current.netCashWithChildcare;
+  const totalWealthGain = target.totalWealth - current.totalWealth;
+
+  // Build curve points from £80k to £150k gross (at current non-salary otherIncome & current %/£ pension?
+  // Plotting gross total income vs Net Cash + Childcare with zero extra sacrifice shows the cliff clearly)
+  const curveMin = 80000;
+  const curveMax = 150000;
+  const curvePoints = [];
+  for (let gross = curveMin; gross <= curveMax; gross += 1000) {
+    const pointInput = {
+      ...input,
+      salary: Math.max(0, gross - input.otherIncome),
+      pensionMode: 'amount',
+      pensionValue: current.totalPensionGross
+    };
+    const pt = evaluateSingle(pointInput, 0, 0);
+    curvePoints.push({
+      gross,
+      ani: pt.adjustedNetIncome,
+      netCashWithChildcare: pt.netCashWithChildcare,
+      takeHome: pt.takeHome
+    });
+  }
+
+  return {
+    taxYear: TAX_2026_27.taxYear,
+    input,
+    current,
+    target,
+    marginal,
+    recommendation: {
+      needed: excessOver100k > 0,
+      extraGross: extraPensionGross,
+      extraSacrifice,
+      extraReliefGross,
+      extraReliefNetCash: extraReliefGross * (1 - TAX_2026_27.reliefAtSourceBasicRate),
+      extraMonthlyGross: extraPensionGross / 12,
+      extraPctOfSalary: input.salary > 0 ? (extraPensionGross / input.salary) * 100 : 0,
+      extraPensionNetOutlay,
+      taxSaved,
+      niSaved,
+      childcareRestored,
+      takeHomeDrop,
+      netCashGainWithChildcare,
+      totalWealthGain,
+      capWarning,
+      targetAnnualAllowanceExceeded: target.exceedsAnnualAllowance
+    },
+    curve: {
+      minGross: curveMin,
+      maxGross: curveMax,
+      points: curvePoints
+    }
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_2026_27,
+    normalizeInput,
+    computePersonalAllowance,
+    computeEmployeeNI,
+    computeIncomeTax,
+    evaluateSingle,
+    getMarginalRates,
+    analyseScenario
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_KEY = 'uk-100k-trap.state.v1';
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  region: 'ewni',
+  salary: 115000,
+  otherIncome: 0,
+  pensionMode: 'pct',
+  pensionMethod: 'sacrifice',
+  pensionValue: 5,
+  children: 1,
+  childcarePerChild: 6500
+});
+
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function showToast(message, durationMs = 1800, undoAction = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  const msg = document.createElement('span');
+  msg.textContent = String(message ?? '');
+  toast.append(msg);
+  if (typeof undoAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = 'Undo';
+    btn.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      undoAction();
+    };
+    toast.append(btn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showFatalNotice(msg) {
+  showToast(msg || 'Unexpected error. Resetting to defaults.', 3500);
+}
+
+window.addEventListener('error', () => showFatalNotice('Calculation recovered after an unexpected error.'));
+window.addEventListener('unhandledrejection', () => showFatalNotice('Action could not be completed.'));
+
+const gbpFormatter = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  maximumFractionDigits: 0
+});
+const fmtGBP = n => gbpFormatter.format(Math.round(n));
+const fmtSignedGBP = n => {
+  const rounded = Math.round(n);
+  if (rounded > 0) return '+' + fmtGBP(rounded);
+  if (rounded < 0) return '−' + fmtGBP(Math.abs(rounded));
+  return '£0';
+};
+
+function cloneDefault() {
+  return { ...DEFAULT_STATE };
+}
+
+function sanitizeState(raw) {
+  const base = normalizeInput(raw || DEFAULT_STATE);
+  return { schemaVersion: 1, ...base };
+}
+
+function loadHashState() {
+  const hash = location.hash ? location.hash.slice(1) : '';
+  if (!hash) return null;
+  const params = new URLSearchParams(hash);
+  const candidate = {};
+  let found = false;
+  if (params.has('r')) { candidate.region = params.get('r'); found = true; }
+  if (params.has('s')) { candidate.salary = Number(params.get('s')); found = true; }
+  if (params.has('o')) { candidate.otherIncome = Number(params.get('o')); found = true; }
+  if (params.has('pm')) { candidate.pensionMode = params.get('pm'); found = true; }
+  if (params.has('pa')) { candidate.pensionMethod = params.get('pa'); found = true; }
+  if (params.has('pv')) { candidate.pensionValue = Number(params.get('pv')); found = true; }
+  if (params.has('c')) { candidate.children = Number(params.get('c')); found = true; }
+  if (params.has('cv')) { candidate.childcarePerChild = Number(params.get('cv')); found = true; }
+  return found ? sanitizeState(candidate) : null;
+}
+
+function loadStoredState() {
+  const fromHash = loadHashState();
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem('archive:uk-100k-trap:v001:' + STORAGE_KEY);
+    if (!raw) return cloneDefault();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return cloneDefault();
+    return sanitizeState(parsed);
+  } catch {
+    return cloneDefault();
+  }
+}
+
+function saveState(st) {
+  try {
+    localStorage.setItem('archive:uk-100k-trap:v001:' + STORAGE_KEY, JSON.stringify({ schemaVersion: 1, ...st }));
+  } catch {}
+}
+
+function buildShareUrl(st) {
+  const params = new URLSearchParams({
+    r: st.region,
+    s: String(Math.round(st.salary)),
+    o: String(Math.round(st.otherIncome)),
+    pm: st.pensionMode,
+    pa: st.pensionMethod,
+    pv: String(st.pensionValue),
+    c: String(st.children),
+    cv: String(Math.round(st.childcarePerChild))
+  });
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/uk-100k-trap/'
+    : location.origin + location.pathname;
+  return base + '#' + params.toString();
+}
+
+let state = loadStoredState();
+let lastAnalysis = null;
+
+function initStaticText() {
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  const t = messages.en;
+  for (const id of ['help', 'close']) el(id)?.setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'uk-100k-trap', v: ver, lang: 'en' });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+
+function syncInputControls() {
+  el('regionEwni').setAttribute('aria-pressed', String(state.region === 'ewni'));
+  el('regionScotland').setAttribute('aria-pressed', String(state.region === 'scotland'));
+
+  const salaryVal = Math.round(state.salary);
+  if (document.activeElement !== el('salaryInput')) el('salaryInput').value = String(salaryVal);
+  el('salaryRange').value = String(Math.min(180000, Math.max(60000, salaryVal)));
+  el('salaryReadout').textContent = fmtGBP(salaryVal);
+
+  el('pensionUnitPct').setAttribute('aria-pressed', String(state.pensionMode === 'pct'));
+  el('pensionUnitAmt').setAttribute('aria-pressed', String(state.pensionMode === 'amount'));
+  el('pensionPrefix').textContent = state.pensionMode === 'pct' ? '%' : '£';
+  el('pensionInput').max = state.pensionMode === 'pct' ? '100' : '500000';
+  el('pensionInput').step = state.pensionMode === 'pct' ? '0.5' : '250';
+  if (document.activeElement !== el('pensionInput')) el('pensionInput').value = String(state.pensionValue);
+
+  el('methodSacrifice').setAttribute('aria-pressed', String(state.pensionMethod === 'sacrifice'));
+  el('methodRelief').setAttribute('aria-pressed', String(state.pensionMethod === 'relief'));
+  el('methodNote').textContent = state.pensionMethod === 'sacrifice'
+    ? 'Reduces gross pay before tax & Employee NI (saves 2%–8% NI).'
+    : '20% basic relief added inside pension pot; claim higher/additional relief via Self Assessment (no NI saved).';
+
+  for (const [n, id] of [[0, 'child0'], [1, 'child1'], [2, 'child2'], [3, 'child3']]) {
+    el(id).setAttribute('aria-pressed', String(state.children === n));
+  }
+  el('childValueReadout').textContent = state.children > 0
+    ? `${fmtGBP(state.children * state.childcarePerChild)}/yr total`
+    : 'No childcare cliff';
+
+  if (document.activeElement !== el('otherIncomeInput')) el('otherIncomeInput').value = String(Math.round(state.otherIncome));
+  if (document.activeElement !== el('childValueInput')) el('childValueInput').value = String(Math.round(state.childcarePerChild));
+}
+
+function renderChart(analysis) {
+  const svg = el('cliffChart');
+  if (!svg) return;
+  const { points, minGross, maxGross } = analysis.curve;
+  const w = 560;
+  const h = 190;
+  const padL = 48;
+  const padR = 16;
+  const padT = 18;
+  const padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const ys = points.map(p => p.netCashWithChildcare);
+  const yMin = Math.floor(Math.min(...ys) / 5000) * 5000;
+  const yMax = Math.ceil(Math.max(...ys) / 5000) * 5000 || yMin + 10000;
+
+  const xPos = g => padL + ((g - minGross) / (maxGross - minGross)) * plotW;
+  const yPos = v => padT + (1 - (v - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+  const trapX1 = xPos(100000);
+  const trapX2 = xPos(125140);
+
+  let d = '';
+  points.forEach((p, idx) => {
+    d += (idx === 0 ? 'M' : 'L') + xPos(p.gross).toFixed(1) + ',' + yPos(p.netCashWithChildcare).toFixed(1);
+  });
+
+  const curG = Math.min(maxGross, Math.max(minGross, analysis.current.totalGrossIncome));
+  const curCx = xPos(curG);
+  const curCy = yPos(analysis.current.netCashWithChildcare);
+
+  const optCx = xPos(Math.min(maxGross, Math.max(minGross, analysis.target.adjustedNetIncome + analysis.current.totalPensionGross)));
+  const optCy = yPos(analysis.target.netCashWithChildcare);
+
+  const ticksX = [80000, 100000, 125140, 150000];
+  const gridLines = [yMin, (yMin + yMax) / 2, yMax].map(val => {
+    const y = yPos(val).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#dfdcd2" stroke-width="1" />` +
+      `<text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="#5a665d">£${Math.round(val / 1000)}k</text>`;
+  }).join('');
+
+  const xLabels = ticksX.map(g => {
+    const x = xPos(g).toFixed(1);
+    const lbl = g === 125140 ? '£125.1k' : `£${Math.round(g / 1000)}k`;
+    return `<text x="${x}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#5a665d">${lbl}</text>`;
+  }).join('');
+
+  svg.innerHTML =
+    `<rect x="${trapX1.toFixed(1)}" y="${padT}" width="${(trapX2 - trapX1).toFixed(1)}" height="${plotH}" fill="#9c3d281f" />` +
+    gridLines +
+    `<line x1="${trapX1.toFixed(1)}" y1="${padT}" x2="${trapX1.toFixed(1)}" y2="${padT + plotH}" stroke="#9c3d28" stroke-dasharray="3 3" stroke-width="1.2" />` +
+    `<path d="${d}" fill="none" stroke="#345747" stroke-width="2.5" stroke-linejoin="round" />` +
+    `<circle cx="${curCx.toFixed(1)}" cy="${curCy.toFixed(1)}" r="5" fill="#9c3d28" stroke="#fffef9" stroke-width="1.8" />` +
+    (analysis.recommendation.needed
+      ? `<circle cx="${optCx.toFixed(1)}" cy="${optCy.toFixed(1)}" r="5" fill="#345747" stroke="#fffef9" stroke-width="1.8" />`
+      : '') +
+    xLabels;
+}
+
+function render() {
+  syncInputControls();
+  const res = analyseScenario(state);
+  lastAnalysis = res;
+  const { current, target, marginal, recommendation: rec } = res;
+
+  el('pensionGrossHint').textContent = `= ${fmtGBP(current.totalPensionGross)}/yr`;
+
+  const card = el('verdictCard');
+  const badge = el('statusBadge');
+  const headline = el('verdictHeadline');
+  const subline = el('verdictSubline');
+  const impact = el('verdictImpact');
+  const capNotice = el('capNotice');
+  const applyBtn = el('applySacrifice');
+
+  el('marginalBadge').textContent = `Marginal: ${(marginal.combinedMarginal * 100).toFixed(1)}%`;
+
+  if (!rec.needed) {
+    card.dataset.state = 'safe';
+    badge.textContent = 'Below £100k — Safe';
+    headline.textContent = `ANI: ${fmtGBP(current.adjustedNetIncome)}`;
+    const headroom = Math.max(0, 100000 - current.adjustedNetIncome);
+    subline.textContent = `${fmtGBP(headroom)} headroom below the £100,000 Personal Allowance & childcare cliff.`;
+    impact.textContent = state.children > 0
+      ? `Full £12,570 Personal Allowance and ${fmtGBP(current.childcareKept)}/yr childcare support kept.`
+      : 'Full £12,570 Personal Allowance preserved.';
+    applyBtn.disabled = true;
+    applyBtn.textContent = 'Already at or below £100,000';
+  } else {
+    card.dataset.state = current.aboveTaperZone ? 'above' : 'trap';
+    const trapPct = state.region === 'scotland' ? '67.5%' : '60%';
+    badge.textContent = current.aboveTaperZone
+      ? (state.children > 0 ? 'PA Zeroed + Childcare Lost' : 'Personal Allowance Zeroed')
+      : (state.children > 0 ? `${trapPct} Tax Trap + Childcare Cliff` : `${trapPct} Marginal Tax Trap`);
+    const actionVerb = state.pensionMethod === 'sacrifice' ? 'Sacrifice' : 'Contribute';
+    headline.textContent = `${actionVerb} +${fmtGBP(rec.extraGross)}/yr`;
+    subline.textContent = state.pensionMethod === 'sacrifice'
+      ? `Extra ${fmtGBP(rec.extraMonthlyGross)}/mo (${rec.extraPctOfSalary.toFixed(1)}% of salary) restores Adjusted Net Income to £100,000.`
+      : `Add ${fmtGBP(rec.extraReliefNetCash)}/yr net (${fmtGBP(rec.extraGross)} gross with 20% relief) to restore £100,000 ANI.`;
+
+    if (rec.netCashGainWithChildcare >= 0) {
+      impact.textContent = `Net cash improves by ${fmtSignedGBP(rec.netCashGainWithChildcare)}/yr while adding ${fmtGBP(rec.extraGross)} to your pension (${fmtGBP(rec.taxSaved + rec.niSaved)} tax/NI saved + ${fmtGBP(rec.childcareRestored)} childcare).`;
+    } else {
+      impact.textContent = `Take-home drops by only ${fmtGBP(Math.abs(rec.netCashGainWithChildcare))}/yr to put ${fmtGBP(rec.extraGross)} into your pension (${fmtGBP(rec.taxSaved + rec.niSaved)} tax & NI saved).`;
+    }
+    applyBtn.disabled = false;
+    applyBtn.textContent = state.pensionMethod === 'sacrifice'
+      ? `Apply +${fmtGBP(rec.extraGross)} Sacrifice`
+      : `Apply +${fmtGBP(rec.extraGross)} Gross`;
+  }
+
+  const warnings = [];
+  if (rec.capWarning) {
+    warnings.push('Excess above £100k exceeds remaining sacrificeable salary; non-salary income requires a Personal Pension / Gift Aid contribution.');
+  }
+  if (current.exceedsAnnualAllowance || (rec.needed && rec.targetAnnualAllowanceExceeded)) {
+    warnings.push('Total pension input exceeds the £60,000 standard Annual Allowance (unused carry-forward from prior 3 tax years may apply).');
+  }
+  capNotice.hidden = warnings.length === 0;
+  capNotice.textContent = warnings.join(' ');
+
+  // Table update
+  el('curGross').textContent = fmtGBP(current.totalGrossIncome);
+  el('optGross').textContent = fmtGBP(target.totalGrossIncome);
+  el('curPension').textContent = fmtGBP(current.totalPensionGross);
+  el('optPension').textContent = fmtGBP(target.totalPensionGross);
+  el('curAni').textContent = fmtGBP(current.adjustedNetIncome);
+  el('optAni').textContent = fmtGBP(target.adjustedNetIncome);
+  el('curPa').textContent = fmtGBP(current.personalAllowance);
+  el('optPa').textContent = fmtGBP(target.personalAllowance);
+  el('curTax').textContent = fmtGBP(current.incomeTax);
+  el('optTax').textContent = fmtGBP(target.incomeTax);
+  el('curNi').textContent = fmtGBP(current.ni);
+  el('optNi').textContent = fmtGBP(target.ni);
+  el('curChildcare').textContent = fmtGBP(current.childcareKept);
+  el('optChildcare').textContent = fmtGBP(target.childcareKept);
+  el('curCash').textContent = fmtGBP(current.netCashWithChildcare);
+  el('optCash').textContent = fmtGBP(target.netCashWithChildcare);
+  el('curWealth').textContent = fmtGBP(current.totalWealth);
+  el('optWealth').textContent = fmtGBP(target.totalWealth);
+
+  renderChart(res);
+  saveState(state);
+}
+
+function setState(patch) {
+  state = sanitizeState({ ...state, ...patch });
+  render();
+}
+
+function buildTextSummary(res) {
+  const { input, current, target, recommendation: rec } = res;
+  const lines = [
+    `UK £100k Tax Trap & Childcare (${res.taxYear} · ${TAX_2026_27.regions[input.region].label})`,
+    `Gross income: ${fmtGBP(current.totalGrossIncome)} | Current pension: ${fmtGBP(current.totalPensionGross)} (${input.pensionMethod === 'sacrifice' ? 'Salary Sacrifice' : 'Relief at Source'})`,
+    `Current Adjusted Net Income: ${fmtGBP(current.adjustedNetIncome)} | Marginal rate: ${(res.marginal.combinedMarginal * 100).toFixed(1)}%`
+  ];
+  if (rec.needed) {
+    lines.push(
+      `Recommended extra pension: +${fmtGBP(rec.extraGross)}/yr (${fmtGBP(rec.extraMonthlyGross)}/mo) to restore ANI to £100,000`,
+      `Tax & NI saved: ${fmtGBP(rec.taxSaved + rec.niSaved)} | Childcare restored: ${fmtGBP(rec.childcareRestored)}`,
+      `Take-home + Childcare: ${fmtGBP(current.netCashWithChildcare)} → ${fmtGBP(target.netCashWithChildcare)} (${fmtSignedGBP(rec.netCashGainWithChildcare)}/yr)`
+    );
+  } else {
+    lines.push(`Status: Already at or below £100,000 ANI (${fmtGBP(100000 - current.adjustedNetIncome)} headroom).`);
+  }
+  lines.push('Local estimate only — not formal tax or legal advice.');
+  return lines.join('\n');
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return;
+    }
+  } catch {}
+  showToast('Clipboard unavailable in this browser.');
+}
+
+async function shareScenario() {
+  if (!lastAnalysis) return;
+  const url = buildShareUrl(state);
+  const summary = buildTextSummary(lastAnalysis);
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: '£100k Tax Trap & Childcare',
+        text: summary,
+        url
+      });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyText(summary + '\n' + url, 'Scenario summary & link copied.');
+}
+
+// Wire controls
+el('help').onclick = () => dialog.showModal();
+el('regionEwni').onclick = () => setState({ region: 'ewni' });
+el('regionScotland').onclick = () => setState({ region: 'scotland' });
+
+el('salaryInput').addEventListener('input', e => {
+  setState({ salary: Number(e.target.value) });
+});
+el('salaryRange').addEventListener('input', e => {
+  setState({ salary: Number(e.target.value) });
+});
+el('otherIncomeInput').addEventListener('input', e => {
+  setState({ otherIncome: Number(e.target.value) });
+});
+el('childValueInput').addEventListener('input', e => {
+  setState({ childcarePerChild: Number(e.target.value) });
+});
+
+el('pensionInput').addEventListener('input', e => {
+  setState({ pensionValue: Number(e.target.value) });
+});
+el('pensionUnitPct').onclick = () => {
+  if (state.pensionMode === 'pct') return;
+  const pct = state.salary > 0 ? Math.round((state.pensionValue / state.salary) * 1000) / 10 : 0;
+  setState({ pensionMode: 'pct', pensionValue: Math.min(100, Math.max(0, pct)) });
+};
+el('pensionUnitAmt').onclick = () => {
+  if (state.pensionMode === 'amount') return;
+  const amt = Math.round(state.salary * (state.pensionValue / 100));
+  setState({ pensionMode: 'amount', pensionValue: amt });
+};
+el('methodSacrifice').onclick = () => setState({ pensionMethod: 'sacrifice' });
+el('methodRelief').onclick = () => setState({ pensionMethod: 'relief' });
+
+el('child0').onclick = () => setState({ children: 0 });
+el('child1').onclick = () => setState({ children: 1 });
+el('child2').onclick = () => setState({ children: 2 });
+el('child3').onclick = () => setState({ children: 3 });
+
+el('val2k').onclick = () => setState({ childcarePerChild: 2000 });
+el('val6500').onclick = () => setState({ childcarePerChild: 6500 });
+el('val10k').onclick = () => setState({ childcarePerChild: 10000 });
+
+el('preset105k').onclick = () => setState({
+  region: 'ewni', salary: 105000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 0, children: 1, childcarePerChild: 6500
+});
+el('preset120k').onclick = () => setState({
+  region: 'ewni', salary: 120000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 2, childcarePerChild: 6500
+});
+el('presetScotland').onclick = () => setState({
+  region: 'scotland', salary: 135000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 1, childcarePerChild: 6500
+});
+
+el('reset').onclick = () => {
+  const prev = { ...state };
+  state = cloneDefault();
+  render();
+  showToast('Reset to default scenario.', 4000, () => {
+    state = prev;
+    render();
+  });
+};
+
+el('applySacrifice').onclick = () => {
+  if (!lastAnalysis?.recommendation.needed) return;
+  const prev = { ...state };
+  const targetTotal = Math.round(lastAnalysis.target.totalPensionGross);
+  setState({
+    pensionMode: 'amount',
+    pensionValue: targetTotal
+  });
+  showToast(`Pension updated to ${fmtGBP(targetTotal)}/yr.`, 4500, () => {
+    state = prev;
+    render();
+  });
+};
+
+el('copySummary').onclick = () => {
+  if (lastAnalysis) copyText(buildTextSummary(lastAnalysis), 'Breakdown copied.');
+};
+el('shareLink').onclick = shareScenario;
+el('helpShare').onclick = shareScenario;
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+initStaticText();
+render();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'uk-100k-trap-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
