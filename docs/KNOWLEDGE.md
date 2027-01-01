@@ -31,6 +31,9 @@
 
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
+- `2027-01-01`｜**同位取代為 `calculator-kit`（BigInt 精確便士單一引擎）**：2,500 組三方對拍抓出 25 筆舊版 JS IEEE-754 浮點 Bug（如蘇格蘭 £182,132 / 5.5% 提撥 / 5 孩，`target.adjustedNetIncome` 算出 `100000.00000000001` 誤判 `> 100000` 失格，錯失 £72,225/yr 育兒補助），已留永久反例 `UK-LEGACY-IEEE754-CLIFF-BUG-182132`；另全部數字欄位統一由 `validateInputs()` 嚴格攔截負值／空值／非法字元／超上限，徹底根除 `UK-100K-TRAP-P1-001`。
+- `2027-01-01`｜**DAG 深度壓在 ≤32 的封閉恆等式技巧**：Relief at Source 稅帶擴張用 `tier_ewni(max(0, taxable - ext)) + min(taxable, ext) * 20%`（蘇格蘭另固定 Starter 19% 寬度 £3,967）搭配 `rateDenominator: 1` 統一最後 `HALF_UP` 除 `10000`，且用 `tgtTotalPension = max(base, gross - 100k)`、`tgtAni = min(curAni, 100k)` 消滅串聯深度，壓縮至 168 節點且零進位誤差。
+- `2027-01-01`｜**前瞻邊際稅率口徑**：於恰好 `£50,270` 或 `£125,140` 等級距終點，所得稅採「下一鎊右導數」（40% / 45%，蘇格蘭 48%），NI 與舊 `calc.js` 保持一致；`curInTaperZone` 則涵蓋 `£100k < ANI <= £125,140` 區間。
 - `2026-12-26`｜`version.js` 必須保持純淨 `const RELEASE = 'v001';`，`· Beta` 與 `by TaiOne` 分開放在 `index.html` 的 `<small id="version">` 旁同列呈現，以相容 `sw.js`、`public-directory.mjs` 與 `prepare-preview.mjs` 的嚴格正則解析。
 - `2026-12-26`｜`site.js` 的 `canApplyUpdate()` 不可擋住 `dialog.open`，因為使用者正是在開啟「？」視窗點擊「檢查更新並安裝」；改為僅檢查目前焦點不在 `<input>` 上即可。
 

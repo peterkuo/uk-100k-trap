@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -126,6 +128,10 @@
       </section>
 
       <section class="panel results-panel" aria-label="Tax trap calculation results">
+        <div id="invalidBanner" class="invalid-banner" role="alert" hidden>
+          <strong>Invalid input — calculation paused</strong>
+          <p id="invalidBannerText">Enter valid non-negative figures to calculate your tax trap and childcare cliff.</p>
+        </div>
         <div id="verdictCard" class="verdict-card" data-state="trap">
           <div class="verdict-badges">
             <span id="statusBadge" class="status-badge">60% Tax Trap + Childcare Cliff</span>
@@ -241,7 +247,7 @@
     <p><strong>Salary Sacrifice</strong> reduces gross contractual pay before tax and <strong>Employee NI</strong>, saving an extra 2%–8% NI. <strong>Relief at Source</strong> deducts post-tax pay with a 20% HMRC top-up added to your pension pot; higher/additional relief is claimed via Self Assessment.</p>
 
     <h3>Disclaimer &amp; Sources</h3>
-    <p><strong>For local estimation only — not formal legal or tax advice.</strong> Based on HMRC &amp; Scottish Government 2026/27 thresholds and the £60,000 standard Pension Annual Allowance (carry-forward not modelled). Verify complex cases, tapered annual allowance (&gt;£260k threshold income), or student loans with a qualified adviser.</p>
+    <p><strong>For local estimation only — not formal legal or tax advice.</strong> Based on HMRC &amp; Scottish Government 2026/27 thresholds (effective 6 April 2026 – 5 April 2027; scheduled review due 1 April 2027) and the £60,000 standard Pension Annual Allowance (carry-forward not modelled). Verify complex cases, tapered annual allowance (&gt;£260k threshold income), or student loans with a qualified adviser.</p>
 
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
@@ -267,6 +273,7 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-100k-trap&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>

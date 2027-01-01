@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "UK-100K-AMOUNT-001: Non-negative GBP up to £2,000,000.00 with comma grouping and dot decimal",
+      "regional": true
+    },
+    "salaryField": {
+      "kind": "field",
+      "basis": "UK-100K-TRAP-P1-001: Invalid or negative salary retracts takeHome and childcare conclusions",
+      "regional": true
+    },
+    "pensionPctField": {
+      "kind": "field",
+      "basis": "UK-100K-PENSION-PCT-GUARD: Pension % mode rejects values above 100% or negative",
+      "regional": true
+    },
+    "childrenField": {
+      "kind": "field",
+      "basis": "UK-100K-CHILDREN-GUARD: Children count restricted to integer 0..6",
+      "regional": true
+    },
+    "paTaperStartBoundary": {
+      "kind": "boundary",
+      "basis": "UK-PA-TAPER-START-100K: Personal Allowance begins tapering £1 per £2 above £100,000",
+      "regional": true
+    },
+    "childcareCliffBoundary": {
+      "kind": "boundary",
+      "basis": "UK-CHILDCARE-CLIFF-100K: Childcare drops from £6,500 to £0 at £100,001 ANI",
+      "regional": true
+    },
+    "paTaperEndBoundary": {
+      "kind": "boundary",
+      "basis": "UK-PA-TAPER-END-125140: Personal Allowance reaches £0 at £125,140 ANI",
+      "regional": true
+    },
+    "taxYearWindowBoundary": {
+      "kind": "boundary",
+      "basis": "UK-TAX-YEAR-2026-27: Rule set valid through 2027-04-05; 2027-04-06 retracts stale law",
+      "regional": true
+    }
+  }
+}

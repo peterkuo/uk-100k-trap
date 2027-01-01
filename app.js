@@ -14,6 +14,19 @@ const DEFAULT_STATE = Object.freeze({
   childcarePerChild: 6500
 });
 
+const PRESET_SCENARIOS = Object.freeze({
+  preset105k: { region: 'ewni', salary: 105000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 0, children: 1, childcarePerChild: 6500 },
+  preset120k: { region: 'ewni', salary: 120000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 2, childcarePerChild: 6500 },
+  presetScotland: { region: 'scotland', salary: 135000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 1, childcarePerChild: 6500 }
+});
+
+const FIELD_INPUT_MAP = Object.freeze({
+  salary: 'salaryInput',
+  otherIncome: 'otherIncomeInput',
+  pensionValue: 'pensionInput',
+  childcarePerChild: 'childValueInput'
+});
+
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
 let toastTimer = 0;
@@ -138,6 +151,8 @@ function buildShareUrl(st) {
 
 let state = loadStoredState();
 let lastAnalysis = null;
+// Draft overrides hold raw unvalidated text whenever a numeric field is incomplete or invalid.
+const draftOverrides = new Map();
 
 function initStaticText() {
   el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
@@ -157,21 +172,99 @@ function initStaticText() {
   }
 }
 
+function formatFieldError(field, reason, pensionMode) {
+  if (field === 'salary') {
+    return reason === 'above-max'
+      ? 'Gross annual salary must be £2,000,000 or less.'
+      : 'Enter a valid non-negative salary (£0–£2,000,000).';
+  }
+  if (field === 'otherIncome') {
+    return 'Enter a valid non-negative bonus / other income (£0–£2,000,000).';
+  }
+  if (field === 'pensionValue') {
+    return pensionMode === 'pct'
+      ? 'Enter a valid pension percentage between 0% and 100%.'
+      : 'Enter a valid pension amount between £0 and £500,000.';
+  }
+  if (field === 'childcarePerChild') {
+    return 'Enter a valid annual childcare value (£0–£30,000).';
+  }
+  return 'Enter a valid value to resume calculation.';
+}
+
+function clearFieldErrors() {
+  for (const inputId of Object.values(FIELD_INPUT_MAP)) {
+    const input = el(inputId);
+    if (!input) continue;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+    el(inputId + 'Error')?.remove();
+  }
+}
+
+function showFieldError(field, message) {
+  clearFieldErrors();
+  const inputId = FIELD_INPUT_MAP[field];
+  const input = inputId ? el(inputId) : null;
+  if (!input) return;
+  const errId = inputId + 'Error';
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-errormessage', errId);
+  const note = document.createElement('small');
+  note.id = errId;
+  note.className = 'field-error';
+  note.setAttribute('role', 'alert');
+  note.textContent = message;
+  const anchor = input.closest('.money-row') || input;
+  anchor.insertAdjacentElement('afterend', note);
+}
+
+function toggleDerivedResults(hidden) {
+  const verdict = el('verdictCard');
+  const tableWrap = document.querySelector('.table-wrap');
+  const chartCard = document.querySelector('.chart-card');
+  const actions = document.querySelector('.result-actions');
+  const banner = el('invalidBanner');
+  if (verdict) verdict.hidden = hidden;
+  if (tableWrap) tableWrap.hidden = hidden;
+  if (chartCard) chartCard.hidden = hidden;
+  if (actions) actions.hidden = hidden;
+  if (banner) banner.hidden = !hidden;
+  for (const id of ['applySacrifice', 'copySummary', 'shareLink', 'helpShare']) {
+    const btn = el(id);
+    if (btn && hidden) btn.disabled = true;
+  }
+}
+
+function syncPresetPressed() {
+  for (const [id, preset] of Object.entries(PRESET_SCENARIOS)) {
+    const btn = el(id);
+    if (!btn) continue;
+    const match = draftOverrides.size === 0 &&
+      Object.keys(preset).every(k => Number.isFinite(preset[k]) ? Math.abs(Number(state[k]) - preset[k]) < 0.005 : state[k] === preset[k]);
+    btn.setAttribute('aria-pressed', String(match));
+  }
+}
+
 function syncInputControls() {
   el('regionEwni').setAttribute('aria-pressed', String(state.region === 'ewni'));
   el('regionScotland').setAttribute('aria-pressed', String(state.region === 'scotland'));
 
   const salaryVal = Math.round(state.salary);
-  if (document.activeElement !== el('salaryInput')) el('salaryInput').value = String(salaryVal);
+  if (!draftOverrides.has('salary') && document.activeElement !== el('salaryInput')) {
+    el('salaryInput').value = String(salaryVal);
+  }
   el('salaryRange').value = String(Math.min(180000, Math.max(60000, salaryVal)));
-  el('salaryReadout').textContent = fmtGBP(salaryVal);
+  el('salaryReadout').textContent = draftOverrides.has('salary') ? '—' : fmtGBP(salaryVal);
 
   el('pensionUnitPct').setAttribute('aria-pressed', String(state.pensionMode === 'pct'));
   el('pensionUnitAmt').setAttribute('aria-pressed', String(state.pensionMode === 'amount'));
   el('pensionPrefix').textContent = state.pensionMode === 'pct' ? '%' : '£';
   el('pensionInput').max = state.pensionMode === 'pct' ? '100' : '500000';
   el('pensionInput').step = state.pensionMode === 'pct' ? '0.5' : '250';
-  if (document.activeElement !== el('pensionInput')) el('pensionInput').value = String(state.pensionValue);
+  if (!draftOverrides.has('pensionValue') && document.activeElement !== el('pensionInput')) {
+    el('pensionInput').value = String(state.pensionValue);
+  }
 
   el('methodSacrifice').setAttribute('aria-pressed', String(state.pensionMethod === 'sacrifice'));
   el('methodRelief').setAttribute('aria-pressed', String(state.pensionMethod === 'relief'));
@@ -182,12 +275,19 @@ function syncInputControls() {
   for (const [n, id] of [[0, 'child0'], [1, 'child1'], [2, 'child2'], [3, 'child3']]) {
     el(id).setAttribute('aria-pressed', String(state.children === n));
   }
-  el('childValueReadout').textContent = state.children > 0
-    ? `${fmtGBP(state.children * state.childcarePerChild)}/yr total`
-    : 'No childcare cliff';
+  el('childValueReadout').textContent = draftOverrides.has('childcarePerChild')
+    ? '—'
+    : (state.children > 0
+      ? `${fmtGBP(state.children * state.childcarePerChild)}/yr total`
+      : 'No childcare cliff');
 
-  if (document.activeElement !== el('otherIncomeInput')) el('otherIncomeInput').value = String(Math.round(state.otherIncome));
-  if (document.activeElement !== el('childValueInput')) el('childValueInput').value = String(Math.round(state.childcarePerChild));
+  if (!draftOverrides.has('otherIncome') && document.activeElement !== el('otherIncomeInput')) {
+    el('otherIncomeInput').value = String(Math.round(state.otherIncome));
+  }
+  if (!draftOverrides.has('childcarePerChild') && document.activeElement !== el('childValueInput')) {
+    el('childValueInput').value = String(Math.round(state.childcarePerChild));
+  }
+  syncPresetPressed();
 }
 
 function renderChart(analysis) {
@@ -250,8 +350,37 @@ function renderChart(analysis) {
     xLabels;
 }
 
+function buildCandidateInput() {
+  const candidate = { ...state };
+  for (const [field, raw] of draftOverrides.entries()) {
+    candidate[field] = raw;
+  }
+  return candidate;
+}
+
 function render() {
   syncInputControls();
+
+  const candidate = buildCandidateInput();
+  const check = validateInputs(candidate);
+  if (!check.ok) {
+    lastAnalysis = null;
+    const msg = formatFieldError(check.errorField, check.reason, state.pensionMode);
+    showFieldError(check.errorField, msg);
+    const bannerText = el('invalidBannerText');
+    if (bannerText) bannerText.textContent = msg;
+    el('pensionGrossHint').textContent = '—';
+    toggleDerivedResults(true);
+    return;
+  }
+
+  clearFieldErrors();
+  toggleDerivedResults(false);
+  for (const id of ['copySummary', 'shareLink', 'helpShare']) {
+    const btn = el(id);
+    if (btn) btn.disabled = false;
+  }
+
   const res = analyseScenario(state);
   lastAnalysis = res;
   const { current, target, marginal, recommendation: rec } = res;
@@ -270,15 +399,18 @@ function render() {
 
   if (!rec.needed) {
     card.dataset.state = 'safe';
-    badge.textContent = 'Below £100k — Safe';
-    headline.textContent = `ANI: ${fmtGBP(current.adjustedNetIncome)}`;
     const headroom = Math.max(0, 100000 - current.adjustedNetIncome);
-    subline.textContent = `${fmtGBP(headroom)} headroom below the £100,000 Personal Allowance & childcare cliff.`;
+    const exactThreshold = headroom < 0.005;
+    badge.textContent = exactThreshold ? 'At £100k — Threshold Met' : 'Below £100k — Safe';
+    headline.textContent = `ANI: ${fmtGBP(current.adjustedNetIncome)}`;
+    subline.textContent = exactThreshold
+      ? 'Exactly at the £100,000 threshold (no headroom left — any extra taxable income triggers the trap).'
+      : `${fmtGBP(headroom)} headroom below the £100,000 Personal Allowance & childcare cliff.`;
     impact.textContent = state.children > 0
       ? `Full £12,570 Personal Allowance and ${fmtGBP(current.childcareKept)}/yr childcare support kept.`
       : 'Full £12,570 Personal Allowance preserved.';
     applyBtn.disabled = true;
-    applyBtn.textContent = 'Already at or below £100,000';
+    applyBtn.textContent = exactThreshold ? 'Exactly at £100,000 threshold' : 'Already below £100,000';
   } else {
     card.dataset.state = current.aboveTaperZone ? 'above' : 'trap';
     const trapPct = state.region === 'scotland' ? '67.5%' : '60%';
@@ -312,7 +444,6 @@ function render() {
   capNotice.hidden = warnings.length === 0;
   capNotice.textContent = warnings.join(' ');
 
-  // Table update
   el('curGross').textContent = fmtGBP(current.totalGrossIncome);
   el('optGross').textContent = fmtGBP(target.totalGrossIncome);
   el('curPension').textContent = fmtGBP(current.totalPensionGross);
@@ -336,8 +467,25 @@ function render() {
   saveState(state);
 }
 
-function setState(patch) {
+function setState(patch, clearDraftFields = null) {
+  if (clearDraftFields === 'all') {
+    draftOverrides.clear();
+  } else if (Array.isArray(clearDraftFields)) {
+    for (const f of clearDraftFields) draftOverrides.delete(f);
+  }
   state = sanitizeState({ ...state, ...patch });
+  render();
+}
+
+function handleNumericDraft(field, rawValue) {
+  const raw = String(rawValue ?? '');
+  draftOverrides.set(field, raw);
+  const candidate = buildCandidateInput();
+  const check = validateInputs(candidate);
+  if (check.ok) {
+    draftOverrides.delete(field);
+    state = sanitizeState({ ...state, [field]: Number(raw.replaceAll(',', '').trim()) });
+  }
   render();
 }
 
@@ -361,10 +509,33 @@ function buildTextSummary(res) {
   return lines.join('\n');
 }
 
-async function copyText(text, okMsg) {
+async function copyWithSelection(text) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
+      return;
+    }
+  } catch { /* Fallback to execCommand selection copy. */ }
+  const field = document.createElement('textarea');
+  const focus = document.activeElement;
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  try {
+    (document.querySelector('dialog:modal') || document.body).append(field);
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    focus?.focus({ preventScroll: true });
+  }
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
+      await copyWithSelection(text);
       showToast(okMsg);
       return;
     }
@@ -373,7 +544,7 @@ async function copyText(text, okMsg) {
 }
 
 async function shareScenario() {
-  if (!lastAnalysis) return;
+  if (!lastAnalysis || draftOverrides.size > 0) return;
   const url = buildShareUrl(state);
   const summary = buildTextSummary(lastAnalysis);
   if (navigator.share) {
@@ -396,31 +567,26 @@ el('help').onclick = () => dialog.showModal();
 el('regionEwni').onclick = () => setState({ region: 'ewni' });
 el('regionScotland').onclick = () => setState({ region: 'scotland' });
 
-el('salaryInput').addEventListener('input', e => {
-  setState({ salary: Number(e.target.value) });
-});
+el('salaryInput').addEventListener('input', e => handleNumericDraft('salary', e.target.value));
 el('salaryRange').addEventListener('input', e => {
-  setState({ salary: Number(e.target.value) });
+  draftOverrides.delete('salary');
+  state = sanitizeState({ ...state, salary: Number(e.target.value) });
+  el('salaryInput').value = String(Math.round(state.salary));
+  render();
 });
-el('otherIncomeInput').addEventListener('input', e => {
-  setState({ otherIncome: Number(e.target.value) });
-});
-el('childValueInput').addEventListener('input', e => {
-  setState({ childcarePerChild: Number(e.target.value) });
-});
+el('otherIncomeInput').addEventListener('input', e => handleNumericDraft('otherIncome', e.target.value));
+el('childValueInput').addEventListener('input', e => handleNumericDraft('childcarePerChild', e.target.value));
+el('pensionInput').addEventListener('input', e => handleNumericDraft('pensionValue', e.target.value));
 
-el('pensionInput').addEventListener('input', e => {
-  setState({ pensionValue: Number(e.target.value) });
-});
 el('pensionUnitPct').onclick = () => {
   if (state.pensionMode === 'pct') return;
   const pct = state.salary > 0 ? Math.round((state.pensionValue / state.salary) * 1000) / 10 : 0;
-  setState({ pensionMode: 'pct', pensionValue: Math.min(100, Math.max(0, pct)) });
+  setState({ pensionMode: 'pct', pensionValue: Math.min(100, Math.max(0, pct)) }, ['pensionValue']);
 };
 el('pensionUnitAmt').onclick = () => {
   if (state.pensionMode === 'amount') return;
   const amt = Math.round(state.salary * (state.pensionValue / 100));
-  setState({ pensionMode: 'amount', pensionValue: amt });
+  setState({ pensionMode: 'amount', pensionValue: amt }, ['pensionValue']);
 };
 el('methodSacrifice').onclick = () => setState({ pensionMethod: 'sacrifice' });
 el('methodRelief').onclick = () => setState({ pensionMethod: 'relief' });
@@ -430,46 +596,43 @@ el('child1').onclick = () => setState({ children: 1 });
 el('child2').onclick = () => setState({ children: 2 });
 el('child3').onclick = () => setState({ children: 3 });
 
-el('val2k').onclick = () => setState({ childcarePerChild: 2000 });
-el('val6500').onclick = () => setState({ childcarePerChild: 6500 });
-el('val10k').onclick = () => setState({ childcarePerChild: 10000 });
+el('val2k').onclick = () => setState({ childcarePerChild: 2000 }, ['childcarePerChild']);
+el('val6500').onclick = () => setState({ childcarePerChild: 6500 }, ['childcarePerChild']);
+el('val10k').onclick = () => setState({ childcarePerChild: 10000 }, ['childcarePerChild']);
 
-el('preset105k').onclick = () => setState({
-  region: 'ewni', salary: 105000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 0, children: 1, childcarePerChild: 6500
-});
-el('preset120k').onclick = () => setState({
-  region: 'ewni', salary: 120000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 2, childcarePerChild: 6500
-});
-el('presetScotland').onclick = () => setState({
-  region: 'scotland', salary: 135000, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5, children: 1, childcarePerChild: 6500
-});
+el('preset105k').onclick = () => setState(PRESET_SCENARIOS.preset105k, 'all');
+el('preset120k').onclick = () => setState(PRESET_SCENARIOS.preset120k, 'all');
+el('presetScotland').onclick = () => setState(PRESET_SCENARIOS.presetScotland, 'all');
 
 el('reset').onclick = () => {
   const prev = { ...state };
+  draftOverrides.clear();
   state = cloneDefault();
   render();
   showToast('Reset to default scenario.', 4000, () => {
+    draftOverrides.clear();
     state = prev;
     render();
   });
 };
 
 el('applySacrifice').onclick = () => {
-  if (!lastAnalysis?.recommendation.needed) return;
+  if (!lastAnalysis?.recommendation.needed || draftOverrides.size > 0) return;
   const prev = { ...state };
-  const targetTotal = Math.round(lastAnalysis.target.totalPensionGross);
+  const targetTotal = Math.round(lastAnalysis.target.totalPensionGross * 100) / 100;
   setState({
     pensionMode: 'amount',
     pensionValue: targetTotal
-  });
+  }, ['pensionValue']);
   showToast(`Pension updated to ${fmtGBP(targetTotal)}/yr.`, 4500, () => {
+    draftOverrides.clear();
     state = prev;
     render();
   });
 };
 
 el('copySummary').onclick = () => {
-  if (lastAnalysis) copyText(buildTextSummary(lastAnalysis), 'Breakdown copied.');
+  if (lastAnalysis && draftOverrides.size === 0) copyText(buildTextSummary(lastAnalysis), 'Breakdown copied.');
 };
 el('shareLink').onclick = shareScenario;
 el('helpShare').onclick = shareScenario;

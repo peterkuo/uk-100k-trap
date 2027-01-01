@@ -1,0 +1,694 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "uk-100k-trap",
+  "cases": [
+    {
+      "id": "UK-LAW-SPEC-C1-100K-EXACT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "LAW-SPEC.md#S2",
+        "ITA-2007-s35"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "100000"
+      },
+      "expected": {
+        "curAdjustedNetIncome": "10000000",
+        "curPersonalAllowance": "1257000",
+        "curChildcareEligible": true,
+        "curChildcareKept": "650000",
+        "pensionNeededToClearCliff": "0",
+        "recNeeded": false,
+        "curIncomeTax": "2743200",
+        "curNi": "401060",
+        "marginalIncomeTaxTenths": "400",
+        "marginalNiTenths": "20"
+      },
+      "derivation": [
+        "ANI = £100,000 exact -> no PA taper -> PA = £12,570.00 (1257000p)",
+        "Childcare cliff: £100,000 <= £100,000 -> eligible = true, £6,500.00 kept",
+        "EWNI IT: taxable = 100,000 - 12,570 = 87,430; 37,700*0.20 + 49,730*0.40 = 7,540 + 19,892 = £27,432.00",
+        "Class 1 NI: (50,270 - 12,570)*0.08 + (100,000 - 50,270)*0.02 = 3,016 + 994.60 = £4,010.60"
+      ]
+    },
+    {
+      "id": "UK-LAW-SPEC-C2-100001-CLIFF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "LAW-SPEC.md#S2",
+        "Childcare-Payments-Act-2014"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "100001"
+      },
+      "expected": {
+        "curAdjustedNetIncome": "10000100",
+        "curPersonalAllowance": "1256950",
+        "curChildcareEligible": false,
+        "curAniWithin100k": false,
+        "curChildcareKept": "0",
+        "pensionNeededToClearCliff": "100",
+        "marginalIncomeTaxTenths": "600"
+      },
+      "derivation": [
+        "£1 over £100,000 immediately disqualifies working-parent 30h childcare & TFC (eligible=false, kept=£0)",
+        "PA reduction = £1 / 2 = £0.50 -> PA = £12,569.50 (1256950p)",
+        "Marginal IT inside taper = 40% * 1.5 = 60.0% (600 tenths)"
+      ]
+    },
+    {
+      "id": "UK-LAW-SPEC-C3-110K-60PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "ITA-2007-s35"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "110000"
+      },
+      "expected": {
+        "curPersonalAllowance": "757000",
+        "marginalIncomeTaxTenths": "600",
+        "marginalCombinedTenths": "620",
+        "pensionNeededToClearCliff": "1000000",
+        "curIncomeTax": "3343200",
+        "recTaxSaved": "600000",
+        "recNiSaved": "20000"
+      },
+      "derivation": [
+        "ANI £110,000 -> PA reduced by (10,000 / 2) = £5,000 -> PA = £7,570.00",
+        "EWNI IT = 27,432 + 10,000*0.60 = £33,432.00; sacrificing £10,000 saves £6,000 IT + £200 NI",
+        "Effective marginal IT = 60.0%, NI = 2.0%, combined = 62.0%"
+      ]
+    },
+    {
+      "id": "UK-LAW-SPEC-C4-125140-PA-ZERO",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "ITA-2007-s35"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "125140"
+      },
+      "expected": {
+        "curPersonalAllowance": "0",
+        "pensionNeededToClearCliff": "2514000",
+        "curIncomeTax": "4251600",
+        "curInTaperZone": true,
+        "curAboveTaperZone": false,
+        "marginalIncomeTaxTenths": "450"
+      },
+      "derivation": [
+        "ANI £125,140 -> PA reduced by (25,140 / 2) = £12,570 -> PA = £0.00",
+        "EWNI IT: 37,700*0.20 + 87,440*0.40 = 7,540 + 34,976 = £42,516.00 (exact £15,084 = 60% of £25,140 above £100k)",
+        "Next £1 above £125,140 enters 45% Additional Rate band (forward right-derivative marginal IT = 45.0%)"
+      ]
+    },
+    {
+      "id": "UK-LAW-SPEC-C5-130K-45PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S1",
+        "ITA-2007-s35"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "130000"
+      },
+      "expected": {
+        "curPersonalAllowance": "0",
+        "curAboveTaperZone": true,
+        "marginalIncomeTaxTenths": "450",
+        "marginalCombinedTenths": "470",
+        "curIncomeTax": "4470300"
+      },
+      "derivation": [
+        "ANI £130,000 -> PA = £0.00, aboveTaperZone = true",
+        "IT = £42,516 + (130,000 - 125,140)*0.45 = 42,516 + 4,860*0.45 = 42,516 + 2,187 = £44,703.00"
+      ]
+    },
+    {
+      "id": "UK-EWNI-105K-SACRIFICE-RESTORE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "uk-100k-trap/tools/verify.mjs",
+        "LAW-SPEC.md#S1",
+        "LAW-SPEC.md#S2"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "105000"
+      },
+      "expected": {
+        "curAdjustedNetIncome": "10500000",
+        "recExtraGross": "500000",
+        "tgtAdjustedNetIncome": "10000000",
+        "tgtChildcareKept": "650000",
+        "recTaxSaved": "300000",
+        "recNiSaved": "10000",
+        "recNetCashGainWithChildcare": "460000"
+      },
+      "derivation": [
+        "Sacrificing £5,000 reduces IT by £3,000 (60%) and NI by £100 (2%), costing £1,900 take-home",
+        "Restoring £6,500 childcare yields +£4,600.00 (460000p) net cash improvement"
+      ]
+    },
+    {
+      "id": "UK-EWNI-110K-RELIEF-AT-SOURCE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "uk-100k-trap/tools/verify.mjs",
+        "HMRC-Relief-at-Source"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "relief",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500",
+        "salary": "110000"
+      },
+      "expected": {
+        "recExtraReliefGross": "1000000",
+        "recExtraReliefNetCash": "800000",
+        "recNiSaved": "0",
+        "tgtIncomeTax": "2743200",
+        "tgtSaTax": "2943200"
+      },
+      "derivation": [
+        "Relief at Source £10,000 gross = £8,000 net outlay + £2,000 HMRC basic relief inside pension pot",
+        "Basic band extends £37,700 -> £47,700; taxable = 110,000 - 12,570 = 97,430; SA tax = 47,700*0.20 + 49,730*0.40 = £29,432",
+        "Effective IT borne = 29,432 - 2,000 = £27,432 (matches Salary Sacrifice), NI saved = £0"
+      ]
+    },
+    {
+      "id": "UK-SCOTLAND-100K-TO-125140-TRAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "mygov.scot-2026-27",
+        "uk-100k-trap/tools/verify.mjs"
+      ],
+      "input": {
+        "region": "scotland",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "0",
+        "childcarePerChild": "6500",
+        "salary": "125140"
+      },
+      "expected": {
+        "curPersonalAllowance": "0",
+        "curIncomeTax": "4770155",
+        "recTaxSaved": "1696950",
+        "tgtIncomeTax": "3073205",
+        "marginalIncomeTaxTenths": "480"
+      },
+      "derivation": [
+        "Scotland £100k ANI (PA £12,570, taxable £87,430): 3967*0.19(753.73) + 12989*0.20(2597.80) + 14136*0.21(2968.56) + 31338*0.42(13161.96) + 25000*0.45(11250.00) = £30,732.05",
+        "Scotland £125,140 ANI (PA £0, taxable £125,140): 753.73 + 2597.80 + 2968.56 + 13161.96 + 62710*0.45(28219.50) = £47,701.55",
+        "Difference = 47701.55 - 30732.05 = £16,969.50 (exact 67.5% of £25,140!); next £1 above £125,140 hits 48% Top Rate"
+      ]
+    },
+    {
+      "id": "UK-NI-EXACT-UEL-50270",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "GOV.UK-NI-2026-27"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "0",
+        "childcarePerChild": "6500",
+        "salary": "50270"
+      },
+      "expected": {
+        "curNi": "301600",
+        "marginalNiTenths": "80",
+        "marginalIncomeTaxTenths": "400",
+        "curIncomeTax": "754000"
+      },
+      "derivation": [
+        "At UEL £50,270: NI = (50,270 - 12,570) * 8% = 37,700 * 0.08 = £3,016.00 (301600p)",
+        "EWNI IT = 37,700 * 20% = £7,540.00 (754000p)",
+        "At £50,270 exact (taxable £37,700), Basic Rate band ends; forward marginal IT rate on next £1 is 40.0% (400 tenths)"
+      ]
+    },
+    {
+      "id": "UK-CAP-WARNING-OTHER-INCOME-140K",
+      "kind": "edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HMRC-Salary-Sacrifice-Cap"
+      ],
+      "input": {
+        "region": "ewni",
+        "salary": "20000",
+        "otherIncome": "120000",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500"
+      },
+      "expected": {
+        "curAdjustedNetIncome": "14000000",
+        "recExtraSacrifice": "2000000",
+        "recExtraReliefGross": "2000000",
+        "recCapWarning": true,
+        "tgtAdjustedNetIncome": "10000000",
+        "tgtChildcareKept": "650000"
+      },
+      "derivation": [
+        "Excess over £100k = £40,000, salary cap = £20,000 -> capWarning = true",
+        "Extra sacrifice £20,000 consumes salary; remaining £20,000 covered by Relief at Source on otherIncome -> ANI = £100,000"
+      ]
+    },
+    {
+      "id": "UK-AA-WARNING-60K-EXCEEDED",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "HMRC-Pension-Annual-Allowance-2026-27"
+      ],
+      "input": {
+        "region": "ewni",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "0",
+        "children": "0",
+        "childcarePerChild": "6500",
+        "salary": "165000"
+      },
+      "expected": {
+        "recExtraGross": "6500000",
+        "curExceedsAnnualAllowance": false,
+        "tgtExceedsAnnualAllowance": true
+      },
+      "derivation": [
+        "Gross £165,000 with £0 base pension needs £65,000 extra pension to clear £100k cliff",
+        "£65,000 > £60,000 standard Annual Allowance -> tgtExceedsAnnualAllowance = true"
+      ]
+    },
+    {
+      "id": "UK-RELIEF-SCOTLAND-BAND-EXTENSION",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "mygov.scot-2026-27",
+        "HMRC-Relief-at-Source-Scotland"
+      ],
+      "input": {
+        "region": "scotland",
+        "salary": "110000",
+        "otherIncome": "0",
+        "pensionMode": "amount",
+        "pensionMethod": "relief",
+        "pensionValue": "0",
+        "children": "1",
+        "childcarePerChild": "6500"
+      },
+      "expected": {
+        "recExtraReliefGross": "1000000",
+        "recExtraReliefNetCash": "800000",
+        "recNiSaved": "0",
+        "tgtIncomeTax": "3073205",
+        "tgtSaTax": "3273205"
+      },
+      "derivation": [
+        "Scotland £100k ANI -> taxable = 87,430; Starter(19%) stays 3,967; Basic..Advanced shift +10,000",
+        "At target £100k (taxable 97,430): 3967*0.19(753.73) + 22989*0.20(4597.80) + 14136*0.21(2968.56) + 31338*0.42(13161.96) + 25000*0.45(11250.00) = 32732.05",
+        "Effective IT = 32732.05 - 2000.00 = £30,732.05 (3073205p), matching Salary Sacrifice Scotland £100k!"
+      ]
+    },
+    {
+      "id": "UK-LEGACY-IEEE754-CLIFF-BUG-182132",
+      "kind": "regression",
+      "origin": "historical-regression",
+      "ruleVersion": "uk-hmrc-2026-27",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC.md#S2",
+        "Childcare-Payments-Act-2014"
+      ],
+      "input": {
+        "region": "scotland",
+        "salary": "182132",
+        "otherIncome": "0",
+        "pensionMode": "pct",
+        "pensionMethod": "sacrifice",
+        "pensionValue": "5.5",
+        "children": "5",
+        "childcarePerChild": "14445"
+      },
+      "expected": {
+        "curTotalPensionGross": "1001726",
+        "curAdjustedNetIncome": "17211474",
+        "recExtraGross": "7211474",
+        "tgtAdjustedNetIncome": "10000000",
+        "tgtChildcareEligible": true,
+        "tgtChildcareKept": "7222500"
+      },
+      "derivation": [
+        "182,132 * 5.5% = £10,017.26 exact; excess over £100k = £72,114.74",
+        "Target ANI = £182,132.00 - £82,132.00 = £100,000.00 exact (<= £100k -> eligible=true, keeps £72,225.00 childcare)",
+        "Fixes legacy IEEE-754 float bug where target ANI evaluated to 100000.00000000001 and erroneously zeroed £72,225.00 childcare"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "UK-100K-AMOUNT-001: Non-negative GBP up to £2,000,000.00 with comma grouping and dot decimal",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "200000000",
+      "grouped": [
+        "115,000",
+        11500000
+      ],
+      "extra": [
+        [
+          "100000.50",
+          10000050
+        ],
+        [
+          "100000,50",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "-10",
+          null
+        ],
+        [
+          "2000000.00",
+          200000000
+        ],
+        [
+          "2000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "salaryField": {
+        "basis": "UK-100K-TRAP-P1-001: Invalid or negative salary retracts takeHome and childcare conclusions",
+        "field": "salary",
+        "outputId": "curTakeHome",
+        "valid": [
+          "115000",
+          7207240
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-10",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "2000000.01",
+            null
+          ],
+          [
+            "115,000",
+            7207240
+          ]
+        ]
+      },
+      "pensionPctField": {
+        "basis": "UK-100K-PENSION-PCT-GUARD: Pension % mode rejects values above 100% or negative",
+        "field": "pensionValue",
+        "outputId": "curTotalPensionGross",
+        "valid": [
+          "5",
+          575000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "10",
+            1150000
+          ]
+        ]
+      },
+      "childrenField": {
+        "basis": "UK-100K-CHILDREN-GUARD: Children count restricted to integer 0..6",
+        "field": "children",
+        "outputId": "curChildcareKept",
+        "valid": [
+          "1",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "0",
+            0
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "paTaperStartBoundary": {
+        "basis": "UK-PA-TAPER-START-100K: Personal Allowance begins tapering £1 per £2 above £100,000",
+        "field": "salary",
+        "outputId": "curPersonalAllowance",
+        "before": [
+          {
+            "pensionValue": "0",
+            "salary": "99999"
+          },
+          1257000
+        ],
+        "at": [
+          {
+            "pensionValue": "0",
+            "salary": "100000"
+          },
+          1257000
+        ],
+        "after": [
+          {
+            "pensionValue": "0",
+            "salary": "100001"
+          },
+          1256950
+        ]
+      },
+      "childcareCliffBoundary": {
+        "basis": "UK-CHILDCARE-CLIFF-100K: Childcare drops from £6,500 to £0 at £100,001 ANI",
+        "field": "salary",
+        "outputId": "curChildcareKept",
+        "before": [
+          {
+            "pensionValue": "0",
+            "salary": "99999",
+            "children": "1"
+          },
+          650000
+        ],
+        "at": [
+          {
+            "pensionValue": "0",
+            "salary": "100000",
+            "children": "1"
+          },
+          650000
+        ],
+        "after": [
+          {
+            "pensionValue": "0",
+            "salary": "100001",
+            "children": "1"
+          },
+          0
+        ]
+      },
+      "paTaperEndBoundary": {
+        "basis": "UK-PA-TAPER-END-125140: Personal Allowance reaches £0 at £125,140 ANI",
+        "field": "salary",
+        "outputId": "curPersonalAllowance",
+        "before": [
+          {
+            "pensionValue": "0",
+            "salary": "125139"
+          },
+          50
+        ],
+        "at": [
+          {
+            "pensionValue": "0",
+            "salary": "125140"
+          },
+          0
+        ],
+        "after": [
+          {
+            "pensionValue": "0",
+            "salary": "125141"
+          },
+          0
+        ]
+      },
+      "taxYearWindowBoundary": {
+        "basis": "UK-TAX-YEAR-2026-27: Rule set valid through 2027-04-05; 2027-04-06 retracts stale law",
+        "field": "evaluationDate",
+        "outputId": "curPersonalAllowance",
+        "before": [
+          {
+            "pensionValue": "0",
+            "salary": "110000",
+            "evaluationDate": "2027-04-04"
+          },
+          757000
+        ],
+        "at": [
+          {
+            "pensionValue": "0",
+            "salary": "110000",
+            "evaluationDate": "2027-04-05"
+          },
+          757000
+        ],
+        "after": [
+          {
+            "pensionValue": "0",
+            "salary": "110000",
+            "evaluationDate": "2027-04-06"
+          },
+          null
+        ]
+      }
+    }
+  }
+}

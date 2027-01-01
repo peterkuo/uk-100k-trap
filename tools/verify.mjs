@@ -10,8 +10,12 @@ import { validateDirectoryNames } from './directory-names.mjs';
 
 const require = createRequire(import.meta.url);
 const { messages, detectLanguage } = require('../locales.js');
+const CK = require('../calc-kit.js');
+const DESC = require('../calc-descriptor.js');
 const {
+  LAW_META,
   normalizeInput,
+  validateInputs,
   computePersonalAllowance,
   computeEmployeeNI,
   computeIncomeTax,
@@ -106,7 +110,9 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  const home = '<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne</a>';
+  assert.ok(html.includes(home));
+  const stripped = html.replace(home, '').replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=uk-100k-trap&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
@@ -372,6 +378,8 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   const html = read('offline.html'), license = read('LICENSE');
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
   assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
+  assert.throws(() => fixedHTML(html.replace('webApps/"', 'webApps/other"'), version, license));
+  assert.throws(() => fixedHTML(html + '<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne</a>', version, license));
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
@@ -403,4 +411,38 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('calculator-kit strict validation retracts negative, blank and expired inputs (UK-100K-TRAP-P1-001)', () => {
+  assert.equal(LAW_META.region, 'GB');
+  assert.equal(LAW_META.reviewDue, '2027-04-01');
+  const base = { region: 'ewni', salary: '115000', otherIncome: '0', pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: '5', children: '1', childcarePerChild: '6500' };
+  for (const bad of [{ salary: '-10' }, { salary: '' }, { salary: 'abc' }, { otherIncome: '-1' }, { pensionValue: '100.01' }, { childcarePerChild: '-1' }]) {
+    const res = validateInputs({ ...base, ...bad });
+    assert.equal(res.ok, false, 'Expected rejection for ' + JSON.stringify(bad));
+    assert.equal(res.outputs, null);
+  }
+  const expired = validateInputs(base, { evaluationDate: '2027-04-06' });
+  assert.equal(expired.ok, false);
+  assert.equal(expired.reason, 'date-outside-all-rulesets');
+  assert.equal(validateInputs(base).ok, true);
+});
+
+test('calculator-kit independent Oracles pass 100% including legacy IEEE-754 cliff bug fix', () => {
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  const engine = CK.createCalculatorEngine(DESC);
+  assert.ok(oracleDoc.cases.length >= 13);
+  for (const oc of oracleDoc.cases) {
+    const res = engine.evaluate(oc.input, { evaluationDate: oc.evaluationDate });
+    assert.equal(res.actionsAllowed, true, oc.id + ' must evaluate cleanly');
+    for (const [k, want] of Object.entries(oc.expected)) {
+      const got = typeof res.snapshot.outputs[k] === 'bigint' ? res.snapshot.outputs[k].toString() : res.snapshot.outputs[k];
+      assert.deepEqual(got, want, `${oc.id}.${k}`);
+    }
+  }
+  // Verify legacy IEEE-754 float bug (182132, 5.5% sacrifice -> target ANI 100000.00 exact, keeps £72,225 childcare)
+  const fixed = analyseScenario({ region: 'scotland', salary: 182132, otherIncome: 0, pensionMode: 'pct', pensionMethod: 'sacrifice', pensionValue: 5.5, children: 5, childcarePerChild: 14445 });
+  assert.equal(fixed.target.adjustedNetIncome, 100000);
+  assert.equal(fixed.target.childcareEligible, true);
+  assert.equal(fixed.target.childcareKept, 72225);
 });

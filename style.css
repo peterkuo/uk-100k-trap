@@ -28,6 +28,7 @@
   :root { --top-gap: 24px; }
 }
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -36,6 +37,7 @@ body {
   justify-items: center;
 }
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 64rem);
   min-width: 0;
   display: grid;
@@ -144,6 +146,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 }
 
 .panel {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -153,7 +156,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   min-width: 0;
 }
 
-.field { display: grid; gap: 6px; min-width: 0; }
+.field { grid-template-columns: minmax(0, 1fr); display: grid; gap: 6px; min-width: 0; }
 .field-head {
   display: flex;
   align-items: center;
@@ -288,6 +291,7 @@ input[type="range"] {
   cursor: pointer;
 }
 .more-grid {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 12px;
   padding-top: 8px;
@@ -593,4 +597,51 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+body .pending-input { display: none !important; }
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.money-row input[aria-invalid="true"] {
+  color: var(--warn);
+}
+
+.money-row:has(input[aria-invalid="true"]) {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.invalid-banner {
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #e4c5be;
+  background: var(--warn-bg);
+  display: grid;
+  gap: 6px;
+}
+.invalid-banner strong {
+  color: var(--warn);
+  font-size: 1rem;
+}
+.invalid-banner p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
 }
